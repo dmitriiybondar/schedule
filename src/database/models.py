@@ -25,6 +25,7 @@ class User(Base):
         Enum(UserRole, name="user_role_enum", values_callable=lambda obj: [e.value for e in obj]),
         default=UserRole.USER
     )
+    avatar: Mapped[str | None] = mapped_column(String)
 
 class Slot(Base):
     __tablename__ = "slots"

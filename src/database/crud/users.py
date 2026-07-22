@@ -3,13 +3,23 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.database.models import User, UserRole
 
-async def create_user(session: AsyncSession, telegram_id: int, username: str, full_name: str, phone_number: int,  role: UserRole = None):
+async def create_user(
+        session: AsyncSession, 
+        telegram_id: int, 
+        username: str, 
+        full_name: str, 
+        phone_number: int,  
+        role: UserRole = None, 
+        avatar: str = None
+    ):
+
     new_user = User(
         telegram_id = telegram_id,
         username = username,
         full_name = full_name,
         phone_number = phone_number,
-        role = role
+        role = role,
+        avatar = avatar
     )
 
     session.add(new_user)
