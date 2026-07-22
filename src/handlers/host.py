@@ -1,8 +1,6 @@
 from aiogram import Router
-from aiogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton
-from aiogram.types.web_app_info import WebAppInfo
+from aiogram.types import Message
 from aiogram.filters import Command
-from aiogram.fsm.context import FSMContext
 
 from src.middlewares.host import HostCheckMiddleware
 from src.database.connection import AsyncSessionLocal

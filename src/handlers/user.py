@@ -46,7 +46,7 @@ async def save_avatar(state: FSMContext, bot: Bot):
         file_id = photos.photos[0][0].file_id
         file = await bot.get_file(file_id)
 
-        save_path = f"frontend/img/avatars/{user_id}.jpg"
+        save_path = f"/app/frontend/img/avatars/{user_id}.jpg"
         os.makedirs(os.path.dirname(save_path), exist_ok=True)
 
         await bot.download_file(file.file_path, destination=save_path)

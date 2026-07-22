@@ -39,6 +39,14 @@ async def get_user(session: AsyncSession, telegram_id: int) -> User | None:
 
     return result.scalar_one_or_none()
 
+
+async def get_hosts(session: AsyncSession) -> list[User]:
+    stmt = select(User).where(User.role == UserRole.HOST)
+    result = await session.execute(stmt)
+
+    return result.scalars().all()
+
+
 async def get_role(session: AsyncSession, telegram_id: int) -> UserRole | None:
     stmt = select(User.role).where(User.telegram_id == telegram_id)
     result = await session.execute(stmt)

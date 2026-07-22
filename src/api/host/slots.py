@@ -60,10 +60,8 @@ async def change_state_api(data: StateChangeInfo, session: AsyncSession = Depend
 
 @router.get("/admin-slot-list/{date}")
 async def load_slots(date: str, session: AsyncSession = Depends(get_db), host_id: int = Depends(get_telegram_id)):
-    result = await get_slots(
+    return await get_slots(
         session=session, 
         host_id=host_id, 
         date=date
     )
-
-    return result
