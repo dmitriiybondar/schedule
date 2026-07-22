@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.api.dependencies import get_telegram_id
 from src.database.connection import get_db
-from src.database.crud.slots import create_slot, delete_slot, change_state, get_slots, book_slot, get_slot
+from src.database.crud.slots import create_slot, delete_slot, change_state, get_slots
 from src.database.models import SlotState
 
 router = APIRouter()

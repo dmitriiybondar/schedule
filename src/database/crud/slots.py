@@ -26,13 +26,6 @@ async def delete_slot(session: AsyncSession, slot_id: int, host_id: int):
     return result.rowcount > 0
 
 
-async def get_slot(session: AsyncSession, slot_id: int) -> Slot | None:
-    stmt = select(Slot).where(Slot.id == slot_id)
-    result = await session.execute(stmt)
-
-    return result.scalar_one_or_none()
-
-
 async def get_slots(session: AsyncSession, host_id: int, date: str) -> list[Slot]:
     stmt = select(Slot).where(Slot.host_id == host_id, Slot.date == date)
     result = await session.execute(stmt)
@@ -52,10 +45,3 @@ async def book_slot(session: AsyncSession, slot_id: int, user_id: int):
 
     await session.execute(stmt)
     await session.commit()
-
-
-async def get_by_id(session: AsyncSession, slot_id: int) -> Slot | None:
-    stmt = select(Slot).where(Slot.id == slot_id)
-    result = await session.execute(stmt)
-
-    return result.scalar_one_or_none()
