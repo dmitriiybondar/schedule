@@ -1,14 +1,12 @@
 let date = "";
 let time = "";
 let comment = "";
-let selectedPeriod = "morning";
 let calendar;
 
 const tg = window.Telegram.WebApp;
 
 initCalendar();
-setupPeriodButtons();
-showTimeButtons(selectedPeriod);
+showTimeButtons();
 setupTimeButtons();
 setupSubmitButton();
 
@@ -25,37 +23,18 @@ function initCalendar() {
 
         onChange: function(selectedDates, dateStr) {
             date = dateStr;
-            showTimeButtons(selectedPeriod);
+            showTimeButtons();
             checkButtonActivity();
         }
     });
 }
 
-function setupPeriodButtons() {
-    const periodButtons = document.querySelectorAll(".segment");
-
-    periodButtons.forEach((button) => {
-        button.addEventListener("click", function() {
-            periodButtons.forEach(btn => {
-                btn.classList.remove("active");
-            });
-
-            this.classList.add('active');
-            selectedPeriod = this.getAttribute("data-period");
-
-            showTimeButtons(selectedPeriod);
-        });
-    });
-}
-
-function showTimeButtons(period) {
-    document.querySelectorAll(".time-buttons").forEach(el => {
-        el.classList.add("hidden")
-   });
+function showTimeButtons() {
+    const buttons = document.querySelector(".time-buttons")
+    buttons.classList.add("hidden");
 
    if (date !== "") {
-        const activeBlock = document.querySelector(".time-buttons." + period);
-        activeBlock.classList.remove("hidden");
+        buttons.classList.remove("hidden");
    }
 }
 
