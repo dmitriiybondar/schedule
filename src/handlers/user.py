@@ -30,8 +30,7 @@ async def sign_up(message: Message, state: FSMContext, next_action: str = None):
     )
 
     avatar_path = await save_avatar(state, message.bot)
-    if avatar_path:
-        await state.update_data(avatar=avatar_path)
+    await state.update_data(avatar=avatar_path)
 
     await state.set_state(SignUp.full_name)
     await message.answer("Введіть своє ПІБ")

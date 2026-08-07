@@ -36,8 +36,8 @@ async def main():
 
     dp = Dispatcher()
 
-    dp.message.filter(F.from_user.id == admin)
-    dp.callback_query.filter(F.from_user.id == admin)
+    # dp.message.filter(F.from_user.id == admin)
+    # dp.callback_query.filter(F.from_user.id == admin)
 
     dp.include_router(user_router)
     dp.include_router(host_router)
