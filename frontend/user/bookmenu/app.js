@@ -51,7 +51,7 @@ async function createSlots() {
         const endTime = slot.end_time;
         const slotId = slot.id;
 
-        const button = `<button class="time" data-slot-id=${slotId}>${startTime} - ${endTime}</button>`
+        const button = `<button class="time" data-slot-id=${slotId}>${startTime} <br> ${endTime}</button>`
         canvas.insertAdjacentHTML("beforeend", button);
     });
 
