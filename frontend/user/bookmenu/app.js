@@ -5,10 +5,10 @@ let calendar;
 
 const tg = window.Telegram.WebApp;
 
-initCalendar();
-showTimeButtons();
-setupTimeButtons();
-setupSubmitButton();
+document.addEventListener("DOMContentLoaded", () => {
+    initCalendar();
+    buttonVisibility();
+});
 
 function initCalendar() {
     calendar = flatpickr(".calendar", {
@@ -20,16 +20,45 @@ function initCalendar() {
         disableMobile: true,
         monthSelectorType: "static", 
         yearSelectorType: "static",
+        dateFormat: "d-m-Y",
 
-        onChange: function(selectedDates, dateStr) {
+        onChange: async function(selectedDates, dateStr) {
             date = dateStr;
-            showTimeButtons();
+            time = "";
+            buttonVisibility();
+            await createSlots();
             checkButtonActivity();
         }
     });
 }
 
-function showTimeButtons() {
+async function createSlots() {
+    const slots = await getSlotsAPI();
+    const header = document.querySelector(".time-header");
+    const canvas = document.querySelector(".time-buttons");
+
+    canvas.innerHTML = "";
+
+
+    if (!slots || slots.length == 0) {
+        header.textContent = "Немає вільних годин для бронювання";
+    } else {
+        header.textContent = "Виберіть години для бронювання:";
+    }
+
+    slots.forEach(slot => {
+        const startTime = slot.start_time;
+        const endTime = slot.end_time;
+        const slotId = slot.id;
+
+        const button = `<button class="time" data-slot-id=${slotId}>${startTime} - ${endTime}</button>`
+        canvas.insertAdjacentHTML("beforeend", button);
+    });
+
+    setupTimeButtons();
+}
+
+function buttonVisibility() {
     const buttons = document.querySelector(".time-buttons")
     buttons.classList.add("hidden");
 
@@ -64,71 +93,98 @@ function checkButtonActivity() {
     }
 }
 
-function setupSubmitButton() {
-    const button = document.querySelector(".submit");
-    const input = document.querySelector(".comment");
-
-    button.addEventListener("click", () => {
-        if (button.classList.contains("unactive-button")) {
-            return; 
-        }
-
-        button.classList.add("unactive-button");
-        button.innerText = "Відправка..."
-
-        const bookingData = {
-            date: date,
-            time: time,
-            comment: input.value,
-            initData: tg.initData
-        };
-
-        sendData(button, bookingData);
-        resetForm();
-    });
-}
-
-async function sendData(button, data) {
+async function getSlotsAPI() {
     try {
-        const response = await fetch("/api/booking", {
-            method: "POST",
-            headers: {"Content-Type": "application/json",},
-            body: JSON.stringify(data)
+        const initData = tg.initData;
+        const hostId = sessionStorage.getItem("hostId");
+
+        const response = await fetch(`/api/booking/${hostId}/${date}`, {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                "X-Telegram-Init-Data": initData,
+                "ngrok-skip-browser-warning": true
+            },
         });
 
         if (response.ok) {
-            tg.close();
+            return await response.json();
         } else {
-            console.error("Помилка на сервері: ", response.status);
-            button.classList.remove("unactive-button");
-            button.innerText = "Підтвердити бронювання";
+            const errorData = await response.json();
+            console.error("Статус помилки: ", response.status);
+            console.error("Деталі помилки: ", errorData);
         }
     }
     catch (error) {
         console.error("Помилка мережі:", error);
-        button.classList.remove("unactive-button");
-        button.innerText = "Підтвердити бронювання";
     }
 }
 
-function resetForm() {
-    date = "";
-    time = "";
-    comment = "";
-    selectedPeriod = "morning";
+// function setupSubmitButton() {
+//     const button = document.querySelector(".submit");
+//     const input = document.querySelector(".comment");
 
-    const input = document.querySelector(".comment").value = "";
-    calendar.clear();
+//     button.addEventListener("click", () => {
+//         if (button.classList.contains("unactive-button")) {
+//             return; 
+//         }
 
-    document.querySelectorAll(".segment").forEach(btn => {
-        btn.classList.remove("active");
-    });
-    document.querySelector('.segment[data-period="morning"]').classList.add("active");
+//         button.classList.add("unactive-button");
+//         button.innerText = "Відправка..."
 
-    document.querySelectorAll(".time").forEach(btn => {
-        btn.classList.remove("active")
-    });
+//         const bookingData = {
+//             date: date,
+//             time: time,
+//             comment: input.value,
+//             initData: tg.initData
+//         };
 
-    showTimeButtons(selectedPeriod);
-    checkButtonActivity();
-}
+//         sendData(button, bookingData);
+//         resetForm();
+//     });
+// }
+
+// async function sendData(button, data) {
+//     try {
+//         const response = await fetch("/api/booking", {
+//             method: "POST",
+//             headers: {"Content-Type": "application/json"},
+//             body: JSON.stringify(data)
+//         });
+
+//         if (response.ok) {
+//             tg.close();
+//         } else {
+//             console.error("Помилка на сервері: ", response.status);
+//             button.classList.remove("unactive-button");
+//             button.innerText = "Підтвердити бронювання";
+//         }
+//     }
+//     catch (error) {
+//         console.error("Помилка мережі:", error);
+//         button.classList.remove("unactive-button");
+//         button.innerText = "Підтвердити бронювання";
+//     }
+// }
+
+// function resetForm() {
+//     date = "";
+//     time = "";
+//     comment = "";
+//     selectedPeriod = "morning";
+
+//     const input = document.querySelector(".comment").value = "";
+//     calendar.clear();
+
+//     document.querySelectorAll(".segment").forEach(btn => {
+//         btn.classList.remove("active");
+//     });
+//     document.querySelector('.segment[data-period="morning"]').classList.add("active");
+
+//     document.querySelectorAll(".time").forEach(btn => {
+//         btn.classList.remove("active")
+//     });
+
+//     showTimeButtons(selectedPeriod);
+//     checkButtonActivity();
+// }
