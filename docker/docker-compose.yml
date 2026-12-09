@@ -8,9 +8,11 @@ services:
     env_file:
       - ../.env
     depends_on:
-      - schedule_db
+      schedule_db:
+        condition: service_healthy
+      
     volumes:
-      - ../frontend:/app/frontend
+      - avatars:/app/frontend/img/avatars
 
   schedule_db:
     image: postgres:15-alpine
@@ -19,21 +21,29 @@ services:
     env_file:
       - ../.env
     ports:
-      - "5434:5432"
+      - "127.0.0.1:5434:5432"
     volumes:
       - schedule_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   api:
     build: 
       context: ..
       dockerfile: docker/Dockerfile 
-    container_name: api
-    command: uvicorn src.api.main:app --host 0.0.0.0 --port 8000
+    container_name: schedule_api
+    command: uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips="*"
     env_file: 
       - ../.env 
     restart: unless-stopped
+    depends_on:
+      schedule_db:
+        condition: service_healthy
     volumes:
-      - ../frontend:/app/frontend
+      - avatars:/app/frontend/img/avatars
 
   nginx:
     image: nginx:alpine
@@ -51,3 +61,4 @@ services:
 
 volumes:
   schedule_db_data:
+  avatars:

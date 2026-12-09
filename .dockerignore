@@ -1,0 +1,11 @@
+.env
+.git
+.gitignore
+.venv
+venv
+todo
+__pycache__
+*.pyc
+docker
+nginx
+frontend
