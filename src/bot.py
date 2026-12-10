@@ -3,15 +3,15 @@ import asyncio
 import logging 
 
 from aiogram import Bot, Dispatcher
-from aiogram import F
 
+from src.config import settings
 from src.database import models # НЕ ВИДАЛЯТИ
-from src.database.connection import engine, Base
+from src.database.base import Base
+from src.database.connection import engine
 from src.handlers.user import router as user_router
 from src.handlers.host import router as host_router
 from src.handlers.commands import router as command_router
 from src.handlers.schedule import router as schedule_router
-from src.config import settings
 
 
 logging.basicConfig(
@@ -32,9 +32,6 @@ async def main():
     await init_db()
 
     dp = Dispatcher()
-
-    # dp.message.filter(F.from_user.id == admin)
-    # dp.callback_query.filter(F.from_user.id == admin)
 
     dp.include_router(user_router)
     dp.include_router(host_router)

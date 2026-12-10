@@ -1,9 +1,10 @@
+import datetime
 import enum
 
-from sqlalchemy import BigInteger, String, ForeignKey
+from sqlalchemy import CheckConstraint, Enum, ForeignKey, Index, func
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy.types import Enum
-from .connection import Base
+
+from .base import Base
 
 class UserRole(enum.StrEnum):
     USER = "user"
@@ -14,29 +15,39 @@ class SlotState(enum.StrEnum):
     BOOKED = "booked"
     DISABLED = "disabled"
 
+def _enum_values(enum_cls: type[enum.Enum]) -> list[str]:
+    return [member.value for member in enum_cls]
+
 class User(Base):
     __tablename__ = "users"
 
-    telegram_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    username: Mapped[str | None] = mapped_column(String)
-    phone_number: Mapped[str] = mapped_column(String)
-    full_name: Mapped[str] = mapped_column(String)
+    telegram_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    username: Mapped[str | None]
+    phone_number: Mapped[str]
+    full_name: Mapped[str]
     role: Mapped[UserRole] = mapped_column(
-        Enum(UserRole, name="user_role_enum", values_callable=lambda obj: [e.value for e in obj]),
+        Enum(UserRole, name="user_role_enum", values_callable=_enum_values),
         default=UserRole.USER
     )
-    avatar: Mapped[str | None] = mapped_column(String)
+    avatar: Mapped[str | None]
+    created_at: Mapped[datetime.datetime] = mapped_column(server_default=func.now())
 
 class Slot(Base):
     __tablename__ = "slots"
+    __table_args__ = (
+        Index("ix_slots_host_date", "host_id", "date"),
+        CheckConstraint("end_time > start_time", name="time_order"),
+    )
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    id: Mapped[int] = mapped_column(primary_key=True)
     host_id: Mapped[int] = mapped_column(ForeignKey("users.telegram_id", ondelete="CASCADE"))
-    date: Mapped[str] = mapped_column(String)
-    start_time: Mapped[str] = mapped_column(String)
-    end_time: Mapped[str] = mapped_column(String)
+    date: Mapped[datetime.date]
+    start_time: Mapped[datetime.time]
+    end_time: Mapped[datetime.time]
     state: Mapped[SlotState] = mapped_column(
-        Enum(SlotState, name="slot_state_enum", values_callable=lambda obj: [e.value for e in obj]),
+        Enum(SlotState, name="slot_state_enum", values_callable=_enum_values),
         default=SlotState.ACTIVE
     )
-    client_id: Mapped[int | None] = mapped_column(BigInteger)
+    client_id: Mapped[int | None] = mapped_column(ForeignKey("users.telegram_id", ondelete="SET NULL"))
+    created_at: Mapped[datetime.datetime] = mapped_column(server_default=func.now())
+
