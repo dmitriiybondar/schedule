@@ -7,7 +7,7 @@ from aiogram.types import Message, ReplyKeyboardMarkup, KeyboardButton, ReplyKey
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.database.models import UserRole
-from src.database.crud.users import create_user, change_params, get_role, get_user, delete_user
+from src.database.crud.users import create_user, update_full_name, set_role, get_role, get_user, delete_user
 from src.database.connection import AsyncSessionLocal
 
 from src.middlewares.database import DbSessionMiddleware
@@ -111,29 +111,20 @@ async def contact_fail(message: Message):
     await message.answer("Для реєстрації необхідно натиснути кнопку \"Поділитись номером\". Не намагайтесь вводити текст вручну")
 
 
-
 @router.message(Command("change_name"))
 async def change_name(message: Message, state: FSMContext):
-    user_id = message.from_user.id
-
-    await state.update_data(
-        telegram_id=user_id,
-        column = "full_name"    
-    )
+    await state.update_data(telegram_id=message.from_user.id)
     await state.set_state(ChangeParams.value)
     await message.answer("Введіть нове ім'я")
 
 
 @router.message(ChangeParams.value, flags={"use_db": True})
-async def new_data(message: Message, state: FSMContext, session: AsyncSession):
+async def new_full_name(message: Message, state: FSMContext, session: AsyncSession):
     data = await state.get_data()
-
-    value = message.text
-    column = data["column"]
     telegram_id = data["telegram_id"]
+    value = message.text
 
-    await change_params(session, telegram_id, column, value)
-
+    await update_full_name(session, telegram_id, value)
     await message.answer("Значення успішно змінено")
     await state.clear()
 
@@ -150,10 +141,7 @@ async def become_host(message: Message, session: AsyncSession, state: FSMContext
         return
 
     if cur_row == UserRole.USER:
-        column = "role"
-        value = UserRole.HOST
-
-        await change_params(session, user_id, column, value)
+        await set_role(session, user_id, UserRole.HOST)
         await message.answer("Роль успішно змінено")
 
     else:
