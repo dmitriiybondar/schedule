@@ -5,9 +5,6 @@ import logging
 from aiogram import Bot, Dispatcher
 
 from src.config import settings
-from src.database import models # НЕ ВИДАЛЯТИ
-from src.database.base import Base
-from src.database.connection import engine
 from src.handlers.user import router as user_router
 from src.handlers.host import router as host_router
 from src.handlers.commands import router as command_router
@@ -24,13 +21,7 @@ logger = logging.getLogger(__name__)
 bot = Bot(token=settings.BOT_TOKEN)
 admin = settings.ADMIN_USER_ID
 
-async def init_db():
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-
 async def main():
-    await init_db()
-
     dp = Dispatcher()
 
     dp.include_router(user_router)

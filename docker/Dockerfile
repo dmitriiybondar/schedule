@@ -16,6 +16,9 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY --chown=botuser:botuser src ./src
+COPY --chown=botuser:botuser alembic.ini ./
+COPY --chown=botuser:botuser migrations ./migrations
+
 RUN mkdir -p /app/frontend/img/avatars && chown -R botuser:botuser /app/frontend
 
 USER botuser

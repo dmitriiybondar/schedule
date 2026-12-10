@@ -10,6 +10,8 @@ services:
     depends_on:
       schedule_db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       
     volumes:
       - avatars:/app/frontend/img/avatars
@@ -42,8 +44,23 @@ services:
     depends_on:
       schedule_db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     volumes:
       - avatars:/app/frontend/img/avatars
+
+  migrate:
+    build: 
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: schedule_migrate
+    command: alembic upgrade head
+    env_file:
+      - ../.env
+    depends_on:
+      schedule_db:
+        condition: service_healthy
+    restart: "no"
 
   nginx:
     image: nginx:alpine
