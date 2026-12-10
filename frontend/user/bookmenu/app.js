@@ -20,7 +20,9 @@ function initCalendar() {
         disableMobile: true,
         monthSelectorType: "static", 
         yearSelectorType: "static",
-        dateFormat: "d-m-Y",
+        dateFormat: "Y-m-d",
+        altInput: true,
+        altFormat: "d-m-Y",
 
         onChange: async function(selectedDates, dateStr) {
             date = dateStr;

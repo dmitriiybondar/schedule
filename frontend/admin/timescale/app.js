@@ -157,7 +157,7 @@ function addSlotButton() {
     button.addEventListener("click", () => {
         const date = String(dateInfo.date).padStart(2, '0');
         const month = String(dateInfo.month).padStart(2, '0');
-        const finalDate = `${date}-${month}-${dateInfo.year}`;
+        const finalDate = `${dateInfo.year}-${month}-${date}`;
 
         const startTime = document.querySelector(".start-time").value;
         const endTime = document.querySelector(".end-time").value;
@@ -206,6 +206,11 @@ async function sendDataAddSlot(data) {
             addSlot(data.start_time, data.end_time, slotId);
             console.log("Слот успішно додано");
         } else {
+            if (response.status == 409) {
+                tg.showAlert("Слот перетинається з існуючим");
+            } else if (response.status == 422) {
+                tg.showAlert("Перевірте правильність часу");
+            }
             const errorData = await response.json();
             console.error("Статус помилки: ", response.status);
             console.error("Деталі помилки: ", errorData);
@@ -271,7 +276,7 @@ async function loadSlotsAPI() {
         const dateInfo = JSON.parse(savedDate);
         const date = String(dateInfo.date).padStart(2, '0');
         const month = String(dateInfo.month).padStart(2, '0');
-        const finalDate = `${date}-${month}-${dateInfo.year}`;
+        const finalDate = `${dateInfo.year}-${month}-${date}`;
     
         const response = await fetch(`/api/admin-slot-list/${finalDate}`, {
             method: "GET",
