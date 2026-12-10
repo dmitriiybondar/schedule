@@ -1,9 +1,7 @@
-import os
 import sys
 import asyncio
 import logging 
 
-from dotenv import load_dotenv
 from aiogram import Bot, Dispatcher
 from aiogram import F
 
@@ -13,8 +11,8 @@ from src.handlers.user import router as user_router
 from src.handlers.host import router as host_router
 from src.handlers.commands import router as command_router
 from src.handlers.schedule import router as schedule_router
+from src.config import settings
 
-load_dotenv()
 
 logging.basicConfig(
     level=logging.INFO,
@@ -23,9 +21,8 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-BOT_TOKEN = os.getenv("BOT_TOKEN")
-bot = Bot(token=BOT_TOKEN)
-admin = int(os.getenv("ADMIN_USER_ID"))
+bot = Bot(token=settings.BOT_TOKEN)
+admin = settings.ADMIN_USER_ID
 
 async def init_db():
     async with engine.begin() as conn:
