@@ -6,7 +6,7 @@ from aiogram.fsm.context import FSMContext
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.database.crud.users import get_user
-from src.handlers.user import sign_up
+from src.services.registration import sign_up
 from src.enums import RegActions, UserRole
 
 class HostCheckMiddleware(BaseMiddleware):

@@ -1,6 +1,4 @@
-import os
-
-from aiogram import Router, F, Bot
+from aiogram import Router, F
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.types import Message, ReplyKeyboardMarkup, KeyboardButton, ReplyKeyboardRemove
@@ -8,47 +6,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.database.crud.users import create_user, update_full_name, set_role, get_user, delete_user
 
+from src.services.registration import sign_up
 from src.states.user_states import SignUp, ChangeParams
 from src.keyboards import get_schedule_keyboard, setup_schedule_keyboard
 from src.enums import RegActions, UserRole
 
 router = Router()
-
-async def sign_up(message: Message, state: FSMContext, next_action: str = None):
-    user_id = message.from_user.id
-    username = message.from_user.username
-
-    await state.update_data(
-        telegram_id=user_id,
-        username=username,
-        next_action=next_action
-    )
-
-    avatar_path = await save_avatar(state, message.bot)
-    await state.update_data(avatar=avatar_path)
-
-    await state.set_state(SignUp.full_name)
-    await message.answer("Введіть своє ПІБ")
-
-
-async def save_avatar(state: FSMContext, bot: Bot):
-    data = await state.get_data()
-    user_id = data["telegram_id"]
-    photos = await bot.get_user_profile_photos(user_id)
-
-    if photos.total_count > 0:
-        file_id = photos.photos[0][0].file_id
-        file = await bot.get_file(file_id)
-
-        save_path = f"/app/frontend/img/avatars/{user_id}.jpg"
-        os.makedirs(os.path.dirname(save_path), exist_ok=True)
-
-        await bot.download_file(file.file_path, destination=save_path)
-
-        return f"/static/avatars/{user_id}.jpg"
-    else:
-        return None
-
 
 @router.message(SignUp.full_name)
 async def full_name(message: Message, state: FSMContext):

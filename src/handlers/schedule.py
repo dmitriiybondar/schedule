@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.database.crud.users import get_user
 from src.keyboards import get_schedule_keyboard
-from src.handlers.user import sign_up
+from src.services.registration import sign_up
 from src.enums import RegActions
 
 router = Router()
