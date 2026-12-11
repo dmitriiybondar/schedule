@@ -17,7 +17,7 @@ class SlotPublicOut(BaseModel):
     id: int
     date: datetime.date
     start_time: datetime.time
-    end_end: datetime.time
+    end_time: datetime.time
 
     @field_serializer("start_time", "end_time")
     def format_time(self, value: datetime.time) -> str:
@@ -36,6 +36,6 @@ class CreateSlotInfo(BaseModel):
 
     @model_validator(mode="after")
     def check_order(self):
-        if self.end_time < self.start_time:
+        if self.end_time <= self.start_time:
             raise ValueError("Кінець слоту має бути пізніше за початок")
         return self

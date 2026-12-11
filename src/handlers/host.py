@@ -3,12 +3,11 @@ from aiogram.types import Message
 from aiogram.filters import Command
 
 from src.middlewares.host import HostCheckMiddleware
-from src.database.connection import AsyncSessionLocal
 from src.keyboards import setup_schedule_keyboard
 
 
 router = Router()
-router.message.middleware(HostCheckMiddleware(session_pool=AsyncSessionLocal))
+router.message.middleware(HostCheckMiddleware())
 
 @router.message(Command("setup_schedule"))
 async def setup_chedule(message: Message):

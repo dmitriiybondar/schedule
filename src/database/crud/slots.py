@@ -30,7 +30,6 @@ async def create_slot(session: AsyncSession, host_id: int, date: datetime.date, 
     session.add(new_slot)
 
     await session.commit()
-    await session.refresh(new_slot)
     return new_slot.id
 
 

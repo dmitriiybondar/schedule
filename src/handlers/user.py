@@ -7,17 +7,13 @@ from aiogram.types import Message, ReplyKeyboardMarkup, KeyboardButton, ReplyKey
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.database.models import UserRole
-from src.database.crud.users import create_user, update_full_name, set_role, get_role, get_user, delete_user
-from src.database.connection import AsyncSessionLocal
+from src.database.crud.users import create_user, update_full_name, set_role, get_user, delete_user
 
-from src.middlewares.database import DbSessionMiddleware
 from src.states.user_states import SignUp, ChangeParams
 from src.keyboards import get_schedule_keyboard, setup_schedule_keyboard
 from src.enums import RegActions
 
 router = Router()
-router.message.middleware(DbSessionMiddleware(session_pool=AsyncSessionLocal))
-
 
 async def sign_up(message: Message, state: FSMContext, next_action: str = None):
     user_id = message.from_user.id
@@ -71,7 +67,7 @@ async def full_name(message: Message, state: FSMContext):
     await message.answer("Надайте всій номер телефону", reply_markup=contact_keyboard)
 
 
-@router.message(SignUp.phone_number, F.contact, flags={"use_db": True})
+@router.message(SignUp.phone_number, F.contact)
 async def contact_success(message: Message, state: FSMContext, session: AsyncSession):
     data = await state.get_data()
 
@@ -118,7 +114,7 @@ async def change_name(message: Message, state: FSMContext):
     await message.answer("Введіть нове ім'я")
 
 
-@router.message(ChangeParams.value, flags={"use_db": True})
+@router.message(ChangeParams.value)
 async def new_full_name(message: Message, state: FSMContext, session: AsyncSession):
     data = await state.get_data()
     telegram_id = data["telegram_id"]
@@ -129,10 +125,9 @@ async def new_full_name(message: Message, state: FSMContext, session: AsyncSessi
     await state.clear()
 
 
-@router.message(Command("become_host"), flags={"use_db": True})
+@router.message(Command("become_host"))
 async def become_host(message: Message, session: AsyncSession, state: FSMContext):
     user_id = message.from_user.id
-    cur_row = await get_role(session, user_id)
     user = await get_user(session, user_id)
 
     if not user:
@@ -140,7 +135,7 @@ async def become_host(message: Message, session: AsyncSession, state: FSMContext
         await sign_up(message, state, next_action=RegActions.BECOME_HOST)
         return
 
-    if cur_row == UserRole.USER:
+    if user.role == UserRole.USER:
         await set_role(session, user_id, UserRole.HOST)
         await message.answer("Роль успішно змінено")
 
@@ -148,7 +143,7 @@ async def become_host(message: Message, session: AsyncSession, state: FSMContext
         await message.answer("Ви вже і так адмін")
 
 
-@router.message(Command("delete"), flags={"use_db": True})
+@router.message(Command("delete"))
 async def delete_userr(message: Message, session: AsyncSession):
     user_id = message.from_user.id
 

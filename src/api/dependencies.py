@@ -7,7 +7,7 @@ from src.database.crud.users import get_role
 from src.database.models import UserRole
 from src.config import settings
 
-async def get_telegram_id(x_telegram_init_data: str = Header()):
+async def get_telegram_id(x_telegram_init_data: str = Header()) -> int:
     try:
         web_app_data = safe_parse_webapp_init_data(
             token=settings.BOT_TOKEN,

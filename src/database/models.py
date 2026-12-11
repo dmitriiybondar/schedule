@@ -1,7 +1,7 @@
 import datetime
 import enum
 
-from sqlalchemy import CheckConstraint, UniqueConstraint, Enum, ForeignKey, Index, func
+from sqlalchemy import CheckConstraint, UniqueConstraint, Enum, ForeignKey, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base
@@ -35,7 +35,6 @@ class User(Base):
 class Slot(Base):
     __tablename__ = "slots"
     __table_args__ = (
-        Index("ix_slots_host_date", "host_id", "date"),
         CheckConstraint("end_time > start_time", name="time_order"),
         UniqueConstraint("host_id", "date", "start_time", name="uq_slots_host_date_start"),
     )

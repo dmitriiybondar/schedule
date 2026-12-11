@@ -9,6 +9,8 @@ from src.handlers.user import router as user_router
 from src.handlers.host import router as host_router
 from src.handlers.commands import router as command_router
 from src.handlers.schedule import router as schedule_router
+from src.database.connection import AsyncSessionLocal
+from src.middlewares.database import DbSessionMiddleware
 
 
 logging.basicConfig(
@@ -23,6 +25,7 @@ admin = settings.ADMIN_USER_ID
 
 async def main():
     dp = Dispatcher()
+    dp.update.middleware(DbSessionMiddleware(session_pool=AsyncSessionLocal))
 
     dp.include_router(user_router)
     dp.include_router(host_router)

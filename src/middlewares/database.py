@@ -1,6 +1,5 @@
 from aiogram import BaseMiddleware
 from aiogram.types import TelegramObject
-from aiogram.dispatcher.flags import get_flag
 from typing import Callable, Dict, Any, Awaitable
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
@@ -14,11 +13,6 @@ class DbSessionMiddleware(BaseMiddleware):
         event: TelegramObject, 
         data: Dict[str, Any]
     ) -> Any:
-
-        use_db = get_flag(data, "use_db")
-
-        if not use_db:
-            return await handler(event, data)
 
         async with self.session_pool() as session:
             data["session"] = session
