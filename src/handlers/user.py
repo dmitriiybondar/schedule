@@ -6,12 +6,11 @@ from aiogram.fsm.context import FSMContext
 from aiogram.types import Message, ReplyKeyboardMarkup, KeyboardButton, ReplyKeyboardRemove
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.database.models import UserRole
 from src.database.crud.users import create_user, update_full_name, set_role, get_user, delete_user
 
 from src.states.user_states import SignUp, ChangeParams
 from src.keyboards import get_schedule_keyboard, setup_schedule_keyboard
-from src.enums import RegActions
+from src.enums import RegActions, UserRole
 
 router = Router()
 

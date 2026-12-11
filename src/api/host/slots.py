@@ -10,7 +10,7 @@ from src.api.dependencies import get_host_id
 from src.api.schemas import CreateSlotInfo, SlotHostOut
 from src.database.connection import get_db
 from src.database.crud.slots import create_slot, delete_slot, change_state, get_host_slots, has_overlap
-from src.database.models import SlotState
+from src.enums import SlotState
 
 router = APIRouter()
 

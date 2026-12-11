@@ -1,6 +1,6 @@
 import datetime
 from pydantic import BaseModel, ConfigDict, field_serializer, model_validator
-from src.database.models import SlotState
+from src.enums import SlotState
 
 class HostOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)

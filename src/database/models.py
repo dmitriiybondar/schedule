@@ -1,21 +1,13 @@
 import datetime
-import enum
 
+from enum import Enum as PyEnum
 from sqlalchemy import CheckConstraint, UniqueConstraint, Enum, ForeignKey, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base
+from src.enums import UserRole, SlotState
 
-class UserRole(enum.StrEnum):
-    USER = "user"
-    HOST = "host"
-
-class SlotState(enum.StrEnum):
-    ACTIVE = "active"
-    BOOKED = "booked"
-    DISABLED = "disabled"
-
-def _enum_values(enum_cls: type[enum.Enum]) -> list[str]:
+def _enum_values(enum_cls: type[PyEnum]) -> list[str]:
     return [member.value for member in enum_cls]
 
 class User(Base):

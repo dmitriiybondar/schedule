@@ -3,7 +3,8 @@ import datetime
 from sqlalchemy import select, delete, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.database.models import Slot, SlotState
+from src.enums import SlotState
+from src.database.models import Slot
 
 
 async def has_overlap(session: AsyncSession, host_id: int, date: datetime.date, start_time: datetime.time, end_time: datetime.time) -> bool:
