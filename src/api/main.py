@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI()
 
-app.mount("/static/avatars", StaticFiles(directory=settings.AVATARS_DIR), check_dir=False, name="static")
+app.mount("/static/avatars", StaticFiles(directory=settings.AVATARS_DIR, check_dir=False), name="static")
 
 app.include_router(host_slot_router, prefix="/api")
 app.include_router(host_list_router, prefix="/api")
