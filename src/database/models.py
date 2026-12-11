@@ -41,5 +41,6 @@ class Slot(Base):
         default=SlotState.ACTIVE
     )
     client_id: Mapped[int | None] = mapped_column(ForeignKey("users.telegram_id", ondelete="SET NULL"))
+    comment: Mapped[str | None]
     created_at: Mapped[datetime.datetime] = mapped_column(server_default=func.now())
 

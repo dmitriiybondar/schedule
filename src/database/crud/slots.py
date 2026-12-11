@@ -75,7 +75,11 @@ async def book_slot(session: AsyncSession, slot_id: int, user_id: int, comment: 
     stmt = (
         update(Slot)
         .where(Slot.id == slot_id, Slot.state == SlotState.ACTIVE)
-        .values(state = SlotState.BOOKED, client_id = user_id)
+        .values(
+            state = SlotState.BOOKED, 
+            client_id = user_id,
+            comment = comment
+        )
     )
     result = await session.execute(stmt)
     return result.rowcount > 0
