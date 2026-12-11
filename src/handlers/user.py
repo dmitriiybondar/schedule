@@ -44,8 +44,9 @@ async def contact_success(message: Message, state: FSMContext, session: AsyncSes
     role = UserRole.HOST if next_action in HOST_ACTIONS else UserRole.USER
 
     await create_user(session, telegram_id, username, full_name, phone, role, avatar)
-    rmw_keyboard = ReplyKeyboardRemove()
+    await session.commit()
 
+    rmw_keyboard = ReplyKeyboardRemove()
 
     if next_action == RegActions.OPEN_SCHEDULE:
         await message.answer("Реєстрація успішно завершена", reply_markup=rmw_keyboard)
@@ -83,6 +84,7 @@ async def new_full_name(message: Message, state: FSMContext, session: AsyncSessi
     value = message.text
 
     await update_full_name(session, telegram_id, value)
+    await session.commit()
     await message.answer("Значення успішно змінено")
     await state.clear()
 
@@ -99,6 +101,7 @@ async def become_host(message: Message, session: AsyncSession, state: FSMContext
 
     if user.role == UserRole.USER:
         await set_role(session, user_id, UserRole.HOST)
+        await session.commit()
         await message.answer("Роль успішно змінено")
 
     else:
@@ -106,9 +109,10 @@ async def become_host(message: Message, session: AsyncSession, state: FSMContext
 
 
 @router.message(Command("delete"))
-async def delete_userr(message: Message, session: AsyncSession):
+async def delete_user_cmd(message: Message, session: AsyncSession):
     user_id = message.from_user.id
 
     await delete_user(session, user_id)
+    await session.commit()
     await message.answer("ok")
 

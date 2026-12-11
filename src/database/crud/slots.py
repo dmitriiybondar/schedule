@@ -30,7 +30,7 @@ async def create_slot(session: AsyncSession, host_id: int, date: datetime.date, 
     )
     session.add(new_slot)
 
-    await session.commit()
+    await session.flush()
     return new_slot.id
 
 
@@ -38,7 +38,6 @@ async def delete_slot(session: AsyncSession, slot_id: int, host_id: int) -> bool
     stmt = delete(Slot).where(Slot.id == slot_id, Slot.host_id == host_id)
     result = await session.execute(stmt)
 
-    await session.commit()
     return result.rowcount > 0
 
 
@@ -51,6 +50,7 @@ async def get_host_slots(session: AsyncSession, host_id: int, date: datetime.dat
     result = await session.execute(stmt)
     return list(result.scalars().all())
 
+
 async def get_available_slots(session:AsyncSession, host_id: int, date: datetime.date) -> list[Slot]:
     stmt = (
         select(Slot)
@@ -60,6 +60,7 @@ async def get_available_slots(session:AsyncSession, host_id: int, date: datetime
     result = await session.execute(stmt)
     return list(result.scalars().all())
 
+
 async def change_state(session: AsyncSession, slot_id: int, new_state: SlotState, host_id: int) -> bool:
     stmt = (
         update(Slot)
@@ -67,7 +68,6 @@ async def change_state(session: AsyncSession, slot_id: int, new_state: SlotState
         .values(state = new_state)
     )
     result = await session.execute(stmt)
-    await session.commit()
     return result.rowcount > 0
 
 
@@ -78,5 +78,4 @@ async def book_slot(session: AsyncSession, slot_id: int, user_id: int) -> bool:
         .values(state = SlotState.BOOKED, client_id = user_id)
     )
     result = await session.execute(stmt)
-    await session.commit()
     return result.rowcount > 0

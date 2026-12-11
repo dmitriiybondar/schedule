@@ -23,7 +23,7 @@ async def create_user(
         avatar = avatar
     )
     session.add(new_user)
-    await session.commit()
+    await session.flush()
 
 
 async def delete_user(session: AsyncSession, telegram_id: int):
@@ -36,7 +36,6 @@ async def delete_user(session: AsyncSession, telegram_id: int):
 
     await session.execute(slot_update)
     await session.execute(stmt)
-    await session.commit()
 
 
 async def get_user(session: AsyncSession, telegram_id: int) -> User | None:
@@ -60,10 +59,8 @@ async def get_role(session: AsyncSession, telegram_id: int) -> UserRole | None:
 async def update_full_name(session: AsyncSession, telegram_id: int, full_name: str):
     stmt = update(User).where(User.telegram_id == telegram_id).values(full_name=full_name)
     await session.execute(stmt)
-    await session.commit()
     
 
 async def set_role(session: AsyncSession, telegram_id: int, role: UserRole):
     stmt = update(User).where(User.telegram_id == telegram_id).values(role=role)
     await session.execute(stmt)
-    await session.commit()

@@ -26,6 +26,7 @@ async def create_slot_api(data: CreateSlotInfo, session: AsyncSession = Depends(
 
     try:
         slot_id = await create_slot(session, host_id, data.date, data.start_time, data.end_time)
+        await session.commit()
     except IntegrityError:
         await session.rollback()
         raise HTTPException(status_code=409, detail="Слот перетинається з існуючим")
@@ -40,6 +41,7 @@ async def delete_slot_api(slot_id: int, session: AsyncSession = Depends(get_db),
     if not is_deleted:
         raise HTTPException(status_code=404, detail="Слот не знайдено або він вам не належить")
 
+    await session.commit()
     return {"ok": True}
 
 
@@ -47,7 +49,8 @@ async def delete_slot_api(slot_id: int, session: AsyncSession = Depends(get_db),
 async def change_state_api(data: StateChangeInfo, session: AsyncSession = Depends(get_db), host_id: int = Depends(get_host_id)):
     if not await change_state(session, data.slot_id, data.state, host_id):
         raise HTTPException(status_code=404, detail="Слот не знайдено, він чужий або вже заброньований")
-    
+
+    await session.commit()
     return {"ok": True}
 
 
