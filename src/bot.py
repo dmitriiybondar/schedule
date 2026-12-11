@@ -21,7 +21,6 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 bot = Bot(token=settings.BOT_TOKEN)
-admin = settings.ADMIN_USER_ID
 
 async def main():
     dp = Dispatcher()

@@ -11,6 +11,6 @@ async def start_cmd(message: Message):
     
 
 @router.message(Command("cancel"))
-async def start_cmd(message: Message, state: FSMContext):
+async def cancel_cmd(message: Message, state: FSMContext):
     await state.clear()
     await message.answer("Дія скасована")

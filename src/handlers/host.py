@@ -10,5 +10,5 @@ router = Router()
 router.message.middleware(HostCheckMiddleware())
 
 @router.message(Command("setup_schedule"))
-async def setup_chedule(message: Message):
+async def setup_schedule(message: Message):
     await message.answer("Налаштувати графік", reply_markup=setup_schedule_keyboard())
