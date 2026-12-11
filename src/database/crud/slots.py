@@ -71,7 +71,7 @@ async def change_state(session: AsyncSession, slot_id: int, new_state: SlotState
     return result.rowcount > 0
 
 
-async def book_slot(session: AsyncSession, slot_id: int, user_id: int) -> bool:
+async def book_slot(session: AsyncSession, slot_id: int, user_id: int, comment: str | None = None) -> bool:
     stmt = (
         update(Slot)
         .where(Slot.id == slot_id, Slot.state == SlotState.ACTIVE)
