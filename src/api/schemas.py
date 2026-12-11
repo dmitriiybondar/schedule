@@ -35,7 +35,9 @@ class CreateSlotInfo(BaseModel):
     end_time: datetime.time
 
     @model_validator(mode="after")
-    def check_order(self):
+    def check_slot(self):
         if self.end_time <= self.start_time:
             raise ValueError("Кінець слоту має бути пізніше за початок")
+        if self.date < datetime.date.today():
+            raise ValueError("Не можна створити слот у минулому")
         return self
