@@ -31,6 +31,7 @@ class Slot(Base):
     __table_args__ = (
         Index("ix_slots_client_id", "client_id", postgresql_where=text("client_id IS NOT NULL")),
         CheckConstraint("end_time > start_time", name="time_order"),
+        CheckConstraint("(state = 'booked') = (client_id IS NOT NULL)", name="booked_has_client"),
         UniqueConstraint("host_id", "date", "start_time", name="uq_slots_host_date_start"),
     )
 
