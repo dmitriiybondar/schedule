@@ -4,8 +4,9 @@
 .venv
 venv
 todo
-__pycache__
-*.pyc
+backups
+**/__pycache__
+**/*.pyc
 docker
 nginx
 frontend

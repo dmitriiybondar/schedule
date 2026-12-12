@@ -1,10 +1,11 @@
 import datetime
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, field_validator
 from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.api.schemas import SlotPublicOut
+from src.validators import clean_comment
 from src.api.dependencies import get_telegram_id
 from src.database.connection import get_db
 from src.database.crud.users import get_user
@@ -13,18 +14,12 @@ from src.database.crud.slots import get_available_slots, book_slot
 router = APIRouter()
 
 class BookingInfo(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
-
     comment: str | None = None
 
     @field_validator("comment")
     @classmethod
-    def clean_comment(cls, value: str | None) -> str | None:
-        if not value:
-            return None
-        if len(value) > 500:
-            raise ValueError("Коментар не може бути довшим за 500 символів")
-        return value
+    def validate_comment(cls, value: str | None) -> str | None:
+        return clean_comment(value)
 
 
 @router.get("/booking/{host_id}/{date}", response_model=list[SlotPublicOut])

@@ -6,6 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base
 from src.enums import UserRole, SlotState
+from src.constants import FULL_NAME_MAX_LENGTH, USERNAME_MAX_LENGTH, PHONE_MAX_LENGTH, AVATAR_PATH_MAX_LENGTH, COMMENT_MAX_LENGTH
 
 def _enum_values(enum_cls: type[PyEnum]) -> list[str]:
     return [member.value for member in enum_cls]
@@ -14,14 +15,14 @@ class User(Base):
     __tablename__ = "users"
 
     telegram_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
-    username: Mapped[str | None]
-    phone_number: Mapped[str]
-    full_name: Mapped[str]
+    username: Mapped[str | None] = mapped_column(String(USERNAME_MAX_LENGTH))
+    phone_number: Mapped[str] = mapped_column(String(PHONE_MAX_LENGTH))
+    full_name: Mapped[str] = mapped_column(String(FULL_NAME_MAX_LENGTH))
     role: Mapped[UserRole] = mapped_column(
         Enum(UserRole, name="user_role_enum", values_callable=_enum_values),
         default=UserRole.USER
     )
-    avatar: Mapped[str | None]
+    avatar: Mapped[str | None] = mapped_column(String(AVATAR_PATH_MAX_LENGTH))
     created_at: Mapped[datetime.datetime] = mapped_column(server_default=func.now())
 
 class Slot(Base):
@@ -42,6 +43,6 @@ class Slot(Base):
         default=SlotState.ACTIVE
     )
     client_id: Mapped[int | None] = mapped_column(ForeignKey("users.telegram_id", ondelete="SET NULL"))
-    comment: Mapped[str | None] = mapped_column(String(500))
+    comment: Mapped[str | None] = mapped_column(String(COMMENT_MAX_LENGTH))
     created_at: Mapped[datetime.datetime] = mapped_column(server_default=func.now())
 

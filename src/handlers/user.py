@@ -5,17 +5,21 @@ from aiogram.types import Message, ReplyKeyboardMarkup, KeyboardButton, ReplyKey
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.database.crud.users import create_user, update_full_name, set_role, get_user, delete_user
-
 from src.services.registration import sign_up
 from src.states.user_states import SignUp, ChangeParams
 from src.keyboards import get_schedule_keyboard, setup_schedule_keyboard
+from src.validators import clean_full_name, normalize_phone
 from src.enums import RegActions, UserRole
 
 router = Router()
 
 @router.message(SignUp.full_name)
 async def full_name(message: Message, state: FSMContext):
-    name = message.text
+    try:
+         name = clean_full_name(message.text)
+    except ValueError as e:
+        await message.answer(str(e))
+        return
 
     button = KeyboardButton(text="Поділитись номером", request_contact=True)
     contact_keyboard = ReplyKeyboardMarkup(
@@ -33,7 +37,7 @@ async def full_name(message: Message, state: FSMContext):
 async def contact_success(message: Message, state: FSMContext, session: AsyncSession):
     data = await state.get_data()
 
-    phone = message.contact.phone_number
+    phone = normalize_phone(message.contact.phone_number)
     telegram_id = int(data["telegram_id"])
     username = data["username"]
     full_name = data["full_name"]
@@ -81,7 +85,12 @@ async def change_name(message: Message, state: FSMContext):
 async def new_full_name(message: Message, state: FSMContext, session: AsyncSession):
     data = await state.get_data()
     telegram_id = data["telegram_id"]
-    value = message.text
+    
+    try:
+        value = clean_full_name(message.text)
+    except ValueError as e:
+        await message.answer(str(e))
+        return
 
     await update_full_name(session, telegram_id, value)
     await session.commit()
