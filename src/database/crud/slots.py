@@ -46,7 +46,11 @@ async def create_slot(session: AsyncSession, host_id: int, date: datetime.date, 
 
 
 async def delete_slot(session: AsyncSession, slot_id: int, host_id: int) -> bool:
-    stmt = delete(Slot).where(Slot.id == slot_id, Slot.host_id == host_id)
+    stmt = delete(Slot).where(
+        Slot.id == slot_id, 
+        Slot.host_id == host_id,
+        Slot.state != SlotState.BOOKED
+    )
     result = await session.execute(stmt)
 
     return result.rowcount > 0

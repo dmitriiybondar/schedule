@@ -26,10 +26,10 @@ async def main():
     dp = Dispatcher()
     dp.update.middleware(DbSessionMiddleware(session_pool=AsyncSessionLocal))
 
-    dp.include_router(user_router)
-    dp.include_router(host_router)
     dp.include_router(command_router)
+    dp.include_router(host_router)
     dp.include_router(schedule_router)
+    dp.include_router(user_router)
 
     await bot.delete_webhook(drop_pending_updates=True)
     await dp.start_polling(bot)

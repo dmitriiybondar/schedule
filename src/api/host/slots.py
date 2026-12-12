@@ -39,7 +39,7 @@ async def delete_slot_api(slot_id: int, session: AsyncSession = Depends(get_db),
     is_deleted = await delete_slot(session, slot_id, host_id)
 
     if not is_deleted:
-        raise HTTPException(status_code=404, detail="Слот не знайдено або він вам не належить")
+        raise HTTPException(status_code=404, detail="Слот не знайдено, він чужий або вже заброньований")
 
     await session.commit()
     return {"ok": True}
