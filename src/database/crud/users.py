@@ -30,7 +30,11 @@ async def delete_user(session: AsyncSession, telegram_id: int):
     slot_update = (
         update(Slot)
         .where(Slot.client_id == telegram_id, Slot.state == SlotState.BOOKED)
-        .values(state=SlotState.ACTIVE, client_id=None)
+        .values(
+            state=SlotState.ACTIVE, 
+            client_id=None,
+            comment=None
+        )
     )
     stmt = delete(User).where(User.telegram_id == telegram_id)
 

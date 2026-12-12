@@ -3,7 +3,7 @@ import re
 from src.constants import FULL_NAME_MAX_LENGTH, COMMENT_MAX_LENGTH, PHONE_MAX_LENGTH
 
 def clean_full_name(text: str | None) -> str:
-    name = " ".join(text or "").split()
+    name = " ".join((text or "").split())
     if len(name) < 2:
         raise ValueError("Ім'я занадто коротке")
     if len(name) > FULL_NAME_MAX_LENGTH:
