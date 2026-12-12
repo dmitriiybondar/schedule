@@ -20,7 +20,8 @@ class User(Base):
     full_name: Mapped[str] = mapped_column(String(FULL_NAME_MAX_LENGTH))
     role: Mapped[UserRole] = mapped_column(
         Enum(UserRole, name="user_role_enum", values_callable=_enum_values),
-        default=UserRole.USER
+        default=UserRole.USER,
+        server_default=UserRole.USER.value
     )
     avatar: Mapped[str | None] = mapped_column(String(AVATAR_PATH_MAX_LENGTH))
     created_at: Mapped[datetime.datetime] = mapped_column(server_default=func.now())
@@ -40,7 +41,8 @@ class Slot(Base):
     end_time: Mapped[datetime.time]
     state: Mapped[SlotState] = mapped_column(
         Enum(SlotState, name="slot_state_enum", values_callable=_enum_values),
-        default=SlotState.ACTIVE
+        default=SlotState.ACTIVE,
+        server_default=SlotState.ACTIVE.value
     )
     client_id: Mapped[int | None] = mapped_column(ForeignKey("users.telegram_id", ondelete="SET NULL"))
     comment: Mapped[str | None] = mapped_column(String(COMMENT_MAX_LENGTH))
