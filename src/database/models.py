@@ -1,7 +1,7 @@
 import datetime
 
 from enum import Enum as PyEnum
-from sqlalchemy import CheckConstraint, String, UniqueConstraint, Enum, ForeignKey, func
+from sqlalchemy import CheckConstraint, String, UniqueConstraint, Enum, ForeignKey, func, Index, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base
@@ -27,6 +27,7 @@ class User(Base):
 class Slot(Base):
     __tablename__ = "slots"
     __table_args__ = (
+        Index("ix_slots_client_id", "client_id", postgresql_where=text("client_id IS NOT NULL")),
         CheckConstraint("end_time > start_time", name="time_order"),
         UniqueConstraint("host_id", "date", "start_time", name="uq_slots_host_date_start"),
     )
