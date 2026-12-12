@@ -1,5 +1,7 @@
 import datetime
 from pydantic import BaseModel, ConfigDict, field_serializer, model_validator
+
+from src.utils import now_local
 from src.enums import SlotState
 
 class HostOut(BaseModel):
@@ -27,6 +29,7 @@ class SlotPublicOut(BaseModel):
 class SlotHostOut(SlotPublicOut):
     state: SlotState
     client_id: int | None
+    comment: str | None
 
 
 class CreateSlotInfo(BaseModel):
@@ -36,8 +39,11 @@ class CreateSlotInfo(BaseModel):
 
     @model_validator(mode="after")
     def check_slot(self):
+        now = now_local()
+
         if self.end_time <= self.start_time:
             raise ValueError("Кінець слоту має бути пізніше за початок")
-        if self.date < datetime.date.today():
+        
+        if self.date < now.date() or (self.date == now.date() and self.start_time <= now.time()):
             raise ValueError("Не можна створити слот у минулому")
         return self

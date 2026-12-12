@@ -1,7 +1,7 @@
 import datetime
 
 from enum import Enum as PyEnum
-from sqlalchemy import CheckConstraint, UniqueConstraint, Enum, ForeignKey, func
+from sqlalchemy import CheckConstraint, String, UniqueConstraint, Enum, ForeignKey, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base
@@ -41,6 +41,6 @@ class Slot(Base):
         default=SlotState.ACTIVE
     )
     client_id: Mapped[int | None] = mapped_column(ForeignKey("users.telegram_id", ondelete="SET NULL"))
-    comment: Mapped[str | None]
+    comment: Mapped[str | None] = mapped_column(String(500))
     created_at: Mapped[datetime.datetime] = mapped_column(server_default=func.now())
 
