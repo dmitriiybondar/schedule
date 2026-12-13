@@ -49,6 +49,10 @@ class CreateSlotInfo(BaseModel):
         
         if self.date < now.date() or (self.date == now.date() and self.start_time <= now.time()):
             raise ValueError("Не можна створити слот у минулому")
+
+        if self.date > now.date() + datetime.timedelta(days=14):
+            raise ValueError("Слот можна створити не більше ніж на 14 днів уперед")
+        
         return self
 
 

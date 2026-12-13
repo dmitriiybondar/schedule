@@ -1,5 +1,3 @@
-import logging
-
 from fastapi import FastAPI, Response
 from fastapi.staticfiles import StaticFiles
 
@@ -8,10 +6,7 @@ from src.api.user.host_list import router as host_list_router
 from src.api.user.book_slots import router as book_slots_router
 from src.config import settings
 
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
-
-app = FastAPI()
+app = FastAPI(docs_url=False, redoc_url=None, openapi_url=None)
 
 app.mount("/static/avatars", StaticFiles(directory=settings.AVATARS_DIR, check_dir=False), name="static")
 
