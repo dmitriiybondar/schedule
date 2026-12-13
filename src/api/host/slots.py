@@ -1,22 +1,15 @@
 import datetime
-from typing import Literal
 
-from pydantic import BaseModel
 from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.exc import IntegrityError
 
 from src.api.dependencies import get_host_id
-from src.api.schemas import CreateSlotInfo, SlotHostOut
+from src.api.schemas import CreateSlotInfo, SlotHostOut, StateChangeInfo
 from src.database.connection import get_db
 from src.database.crud.slots import create_slot, delete_slot, change_state, get_host_slots, has_overlap
-from src.enums import SlotState
 
 router = APIRouter(prefix="/host/slots", tags=["host"])
-
-class StateChangeInfo(BaseModel):
-    state: Literal[SlotState.ACTIVE, SlotState.DISABLED]
-
 
 @router.post("")
 async def create_slot_api(data: CreateSlotInfo, session: AsyncSession = Depends(get_db), host_id: int = Depends(get_host_id)):

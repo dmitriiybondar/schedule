@@ -1,8 +1,11 @@
 import datetime
-from pydantic import BaseModel, ConfigDict, field_serializer, model_validator
+
+from typing import Literal
+from pydantic import BaseModel, ConfigDict, field_serializer, model_validator, field_validator
 
 from src.utils import now_local
 from src.enums import SlotState
+from src.validators import clean_comment
 
 class HostOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -47,3 +50,16 @@ class CreateSlotInfo(BaseModel):
         if self.date < now.date() or (self.date == now.date() and self.start_time <= now.time()):
             raise ValueError("Не можна створити слот у минулому")
         return self
+
+
+class StateChangeInfo(BaseModel):
+    state: Literal[SlotState.ACTIVE, SlotState.DISABLED]
+
+
+class BookingInfo(BaseModel):
+    comment: str | None = None
+
+    @field_validator("comment")
+    @classmethod
+    def validate_comment(cls, value: str | None) -> str | None:
+        return clean_comment(value)
