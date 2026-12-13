@@ -42,7 +42,7 @@ function userCard(firstLetter, fullname, username, hostId) {
 async function getUsers() {
     try {
         const initData = tg.initData;
-        const response = await fetch(`/api/`, {
+        const response = await fetch(`/api/hosts`, {
             method: "GET",
             headers: {
                 "Content-Type": "application/json",

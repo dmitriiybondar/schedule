@@ -103,7 +103,7 @@ async function sendDataDeleteSlot(slot_id, slot) {
     try {
         initData = tg.initData;
 
-        const response = await fetch(`/api/delete/${slot_id}`, {
+        const response = await fetch(`/api/host/slots/${slot_id}`, {
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json",
@@ -189,7 +189,7 @@ function addSlot(startTime, endTime, slotId) {
 async function sendDataAddSlot(data) {
     try {
         const initData = tg.initData;
-        const response = await fetch("/api/create", {
+        const response = await fetch("/api/host/slots", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json", 
@@ -233,20 +233,19 @@ function changeState() {
             const state = checkbox.checked ? slotStates.ACTIVE : slotStates.DISABLED;
 
             const data = {
-                slot_id: Number(slotId),
                 state: state
             };
 
-            sendDataChangeState(data);
+            sendDataChangeState(Number(slotId), data);
         }
     });
 }
 
-async function sendDataChangeState(data) {
+async function sendDataChangeState(slotId, data) {
     try {    
         const initData = tg.initData;
-        const response = await fetch("/api/change-state", {
-            method: "POST",
+        const response = await fetch(`/api/host/slots/${slotId}`, {
+            method: "PATCH",
             headers: {
                 "Content-Type": "application/json", 
                 "X-Telegram-Init-Data": initData,
@@ -278,7 +277,7 @@ async function loadSlotsAPI() {
         const month = String(dateInfo.month).padStart(2, '0');
         const finalDate = `${dateInfo.year}-${month}-${date}`;
     
-        const response = await fetch(`/api/admin-slot-list/${finalDate}`, {
+        const response = await fetch(`/api/host/slots?date=${finalDate}`, {
             method: "GET",
             headers: {
                 "Content-Type": "application/json",

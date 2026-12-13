@@ -29,6 +29,7 @@ function initCalendar() {
             date = dateStr;
             time = "";
             buttonVisibility();
+            if (!date) return;
             await createSlots();
             checkButtonActivity();
         }
@@ -101,7 +102,7 @@ async function getSlotsAPI() {
         const initData = tg.initData;
         const hostId = sessionStorage.getItem("hostId");
 
-        const response = await fetch(`/api/booking/${hostId}/${date}`, {
+        const response = await fetch(`/api/hosts/${hostId}/slots?date=${date}`, {
             method: "GET",
             headers: {
                 "Content-Type": "application/json",
@@ -149,7 +150,7 @@ function bookSlot() {
 async function bookSlotApi(button, data, slotId) {
     try {
         const initData = tg.initData;
-        const response = await fetch(`/api/booking/${slotId}`, {
+        const response = await fetch(`/api/slots/${slotId}/booking`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
