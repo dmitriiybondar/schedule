@@ -35,6 +35,10 @@ class SlotHostOut(SlotPublicOut):
     comment: str | None
 
 
+class SlotCreatedOut(BaseModel):
+    slot_id: int
+
+
 class CreateSlotInfo(BaseModel):
     date: datetime.date
     start_time: datetime.time

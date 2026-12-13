@@ -57,8 +57,6 @@ services:
     env_file:
       - ../.env
     logging: *logging
-    ports:
-      - "127.0.0.1:5434:5432"
     volumes:
       - schedule_db_data:/var/lib/postgresql/data
     healthcheck:

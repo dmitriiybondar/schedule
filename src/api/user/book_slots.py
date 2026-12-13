@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.api.schemas import BookingInfo
@@ -10,8 +10,8 @@ from src.database.crud.slots import book_slot
 
 router = APIRouter(prefix="/slots", tags=["user"])
 
-@router.post("/{slot_id}/booking")
-async def create_booking(slot_id: int, data: BookingInfo, session: AsyncSession = Depends(get_db), user_id: int = Depends(get_telegram_id)):
+@router.post("/{slot_id}/booking", status_code=status.HTTP_204_NO_CONTENT)
+async def create_booking(slot_id: int, data: BookingInfo, session: AsyncSession = Depends(get_db), user_id: int = Depends(get_telegram_id)) -> None:
     user = await get_user(session, user_id)
     if not user:
         raise NotRegistered()
@@ -21,4 +21,3 @@ async def create_booking(slot_id: int, data: BookingInfo, session: AsyncSession 
         raise SlotUnavailable()
 
     await session.commit()
-    return {"ok": True}
