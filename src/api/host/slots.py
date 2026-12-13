@@ -1,11 +1,12 @@
 import datetime
 
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.exc import IntegrityError
 
 from src.api.dependencies import get_host_id
 from src.api.schemas import CreateSlotInfo, SlotHostOut, StateChangeInfo
+from src.api.errors import SlotOverlap, SlotNotEditable
 from src.database.connection import get_db
 from src.database.crud.slots import create_slot, delete_slot, change_state, get_host_slots, has_overlap
 
@@ -14,14 +15,14 @@ router = APIRouter(prefix="/host/slots", tags=["host"])
 @router.post("")
 async def create_slot_api(data: CreateSlotInfo, session: AsyncSession = Depends(get_db), host_id: int = Depends(get_host_id)):
     if await has_overlap(session, host_id, data.date, data.start_time, data.end_time):
-        raise HTTPException(status_code=409, detail="Слот перетинається з існуючим")
+        raise SlotOverlap()
 
     try:
         slot_id = await create_slot(session, host_id, data.date, data.start_time, data.end_time)
         await session.commit()
     except IntegrityError:
         await session.rollback()
-        raise HTTPException(status_code=409, detail="Слот перетинається з існуючим")
+        raise SlotOverlap()
     
     return {"ok": True, "slot_id": slot_id}
 
@@ -36,7 +37,7 @@ async def delete_slot_api(slot_id: int, session: AsyncSession = Depends(get_db),
     is_deleted = await delete_slot(session, slot_id, host_id)
 
     if not is_deleted:
-        raise HTTPException(status_code=404, detail="Слот не знайдено, він чужий або вже заброньований")
+        raise SlotNotEditable()
 
     await session.commit()
     return {"ok": True}
@@ -45,7 +46,7 @@ async def delete_slot_api(slot_id: int, session: AsyncSession = Depends(get_db),
 @router.patch("/{slot_id}")
 async def change_state_api(slot_id: int, data: StateChangeInfo, session: AsyncSession = Depends(get_db), host_id: int = Depends(get_host_id)):
     if not await change_state(session, slot_id, data.state, host_id):
-        raise HTTPException(status_code=404, detail="Слот не знайдено, він чужий або вже заброньований")
+        raise SlotNotEditable()
 
     await session.commit()
     return {"ok": True}
