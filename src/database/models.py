@@ -3,6 +3,7 @@ import datetime
 from enum import Enum as PyEnum
 from sqlalchemy import CheckConstraint, String, UniqueConstraint, Enum, ForeignKey, func, Index, text
 from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.dialects.postgresql import ExcludeConstraint
 
 from .base import Base
 from src.enums import UserRole, SlotState
@@ -33,6 +34,12 @@ class Slot(Base):
         CheckConstraint("end_time > start_time", name="time_order"),
         CheckConstraint("(state = 'booked') = (client_id IS NOT NULL)", name="booked_has_client"),
         UniqueConstraint("host_id", "date", "start_time", name="uq_slots_host_date_start"),
+        ExcludeConstraint(
+            ("host_id", "="),
+            (text("tsrange(date + start_time, date + end_time)"), "&&"),
+            using="gist",
+            name="slots_no_overlap",
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
