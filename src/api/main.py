@@ -6,7 +6,7 @@ from src.api.user.host_list import router as host_list_router
 from src.api.user.book_slots import router as book_slots_router
 from src.config import settings
 
-app = FastAPI(docs_url=False, redoc_url=None, openapi_url=None)
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 app.mount("/static/avatars", StaticFiles(directory=settings.AVATARS_DIR, check_dir=False), name="static")
 

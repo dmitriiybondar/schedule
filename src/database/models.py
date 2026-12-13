@@ -1,7 +1,7 @@
 import datetime
 
 from enum import Enum as PyEnum
-from sqlalchemy import CheckConstraint, String, UniqueConstraint, Enum, ForeignKey, func, Index, text
+from sqlalchemy import CheckConstraint, String, Enum, ForeignKey, func, Index, text
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.dialects.postgresql import ExcludeConstraint
 
