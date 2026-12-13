@@ -1,5 +1,6 @@
 from fastapi import HTTPException, status
 
+
 class InvalidInitData(HTTPException):
     def __init__(self):
         super().__init__(status.HTTP_401_UNAUTHORIZED, "Недійсні дані авторизації Telegram")
@@ -12,7 +13,7 @@ class InitDataExpired(HTTPException):
 
 class HostOnly(HTTPException):
     def __init__(self):
-        super().__init__(status.HTTP_403_FORBIDDEN, "Доступ тільки для хостів")
+        super().__init__(status.HTTP_403_FORBIDDEN, "Доступно тільки для хостів")
 
 
 class NotRegistered(HTTPException):
