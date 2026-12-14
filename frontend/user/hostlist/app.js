@@ -5,21 +5,45 @@ document.addEventListener("DOMContentLoaded", () =>{
     redirect();
 });
 
-function userAvatarCard(img, fullname, username, hostId) {
-    const userButton = `
-        <li class="host-item" data-host-id=${hostId}>
-            <div class="host-avatar">
-                <img src="${img}" alt="Host Photo">
-            </div>
-            <div class="host-info">
-                <span class="host-name">${fullname}</span>
-                <span class="host-username">${username}</span>
-            </div>
-            <div class="host-arrow">›</div>
-        </li>
-    `
+function createHostCard(host) {
+    const item = document.createElement("li");
+    item.className = "host-item";
+    item.dataset.hostId = host.telegram_id
 
-    return userButton
+    const avatarBox = document.createElement("div");
+    avatarBox.className = "host-avatar";
+
+    if (host.avatar) {
+        const img = document.createElement("img");
+        img.src = host.avatar;
+        img.alt = "Host Photo";
+        avatarBox.append(img);
+    } else {
+        const placeholder = document.createElement("div");
+        placeholder.className = "avatar-placeholder";
+        placeholder.textContent = host.full_name.charAt(0).toUpperCase();
+        avatarBox.append(placeholder);
+    }
+
+    const info = document.createElement("div");
+    info.className = "host-info";
+
+    const name = document.createElement("span");
+    name.className = "host-name";
+    name.textContent = host.full_name;
+
+    const username = document.createElement("span");
+    username.className = "host-username";
+    username.textContent = host.username ? `@${host.username}` : "";
+
+    info.append(name, username);
+
+    const arrow = document.createElement("div");
+    arrow.className = "host-arrow";
+    arrow.textContent = "›";
+
+    item.append(avatarBox, info, arrow);
+    return item;
 }
 
 function userCard(firstLetter, fullname, username, hostId) {
@@ -67,18 +91,7 @@ async function getUsers() {
 
 function drawUsers(hosts) {
     const hostListContainer = document.querySelector(".host-list");
-    hostListContainer.innerHTML = "";
-
-    hosts.forEach(host => {
-        const hostId = host.telegram_id;
-        const fullname = host.full_name;
-        const firstLetter = fullname.charAt(0).toUpperCase();
-        const username = host.username ? `@${host.username}` : "";
-        const avatar = host.avatar;
-
-        const card = avatar ? userAvatarCard(avatar, fullname, username, hostId) : userCard(firstLetter, fullname, username, hostId)
-        hostListContainer.insertAdjacentHTML("beforeend", card);
-    });
+    hostListContainer.replaceChildren(...hosts.map(createHostCard));
 }
 
 function redirect() {

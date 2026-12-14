@@ -6,6 +6,7 @@ class Settings(BaseSettings):
 
     BOT_TOKEN: str
     ADMIN_USER_ID: int
+    WEBAPP_URL: str
     AVATARS_DIR: str = "/app/frontend/img/avatars"
 
     POSTGRES_HOST: str

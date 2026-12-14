@@ -1,22 +1,18 @@
 from aiogram.types.web_app_info import WebAppInfo
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 
-def get_schedule_keyboard():
-    link = InlineKeyboardMarkup(inline_keyboard=[
+from src.config import settings
+
+def _webapp_button(text: str, path: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(
-            text="Відкрити застосунок",
-            web_app=WebAppInfo(url="https://uncrystallized-daisey-uninterwoven.ngrok-free.dev/user/hostlist/index.html")
+            text=text,
+            web_app=WebAppInfo(url=f"{settings.WEBAPP_URL.rstrip('/')}{path}")
         )]
     ])
-    
-    return link
+
+def get_schedule_keyboard():
+    return _webapp_button("Відкрити застосунок", "user/hostlist/index.html")
 
 def setup_schedule_keyboard():
-    link = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(
-            text="Налаштувати графік",
-            web_app=WebAppInfo(url="https://uncrystallized-daisey-uninterwoven.ngrok-free.dev/admin/dashboard/index.html")
-        )]
-    ])
-    
-    return link
+    return _webapp_button("Налаштувати графік", "admin/dashboard/index.html")
