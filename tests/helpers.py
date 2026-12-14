@@ -16,7 +16,7 @@ from src.utils import now_local
 def make_init_data(user_id: int, auth_date: int | None = None, bot_token: str | None = None) -> str:
     fields = {
         "auth_date": str(auth_date or int (time.time())),
-        "user": json.dump({"id": user_id, "first_name": "Test"}),
+        "user": json.dumps({"id": user_id, "first_name": "Test"}),
     }
     check_string = "\n".join(f"{k}={v}" for k, v in sorted(fields.items()))
     secret = hmac.new(b"WebAppData", (bot_token or settings.BOT_TOKEN).encode(), hashlib.sha256).digest()
@@ -26,10 +26,10 @@ def make_init_data(user_id: int, auth_date: int | None = None, bot_token: str | 
 def auth(user_id: int, **kwargs) -> dict[str, str]:
     return {"X-Telegram-Init-Data": make_init_data(user_id, **kwargs)}
 
-def tomorrow() -> datetime.time:
+def tomorrow() -> datetime.date:
     return now_local().date() + datetime.timedelta(days=1)
 
-async def make_user(session: AsyncSession, telegram_id: int, role: UserRole = UserRole.User, full_name: str = "Test User") -> None:
+async def make_user(session: AsyncSession, telegram_id: int, role: UserRole = UserRole.USER, full_name: str = "Test User") -> None:
     await create_user(session, telegram_id, None, full_name, "+380000000000", role)
     await session.commit()
 
