@@ -1,6 +1,6 @@
 import re
 
-from src.constants import FULL_NAME_MAX_LENGTH, COMMENT_MAX_LENGTH, PHONE_MAX_LENGTH
+from src.constants import FULL_NAME_MAX_LENGTH, COMMENT_MAX_LENGTH, PHONE_MAX_LENGTH, PHONE_MIN_DIGITS
 
 def clean_full_name(text: str | None) -> str:
     name = " ".join((text or "").split())
@@ -21,7 +21,7 @@ def clean_comment(text: str | None) -> str | None:
 
 def normalize_phone(phone: str) -> str:
     digits = re.sub(r"\D", "", phone)
-    if not digits:
+    if len(digits) < PHONE_MIN_DIGITS or digits.startswith("0"):
         raise ValueError("Некоректний номер телефону")
 
     normalized = f"+{digits}"

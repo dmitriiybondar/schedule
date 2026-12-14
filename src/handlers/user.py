@@ -35,9 +35,17 @@ async def full_name(message: Message, state: FSMContext):
 
 @router.message(SignUp.phone_number, F.contact)
 async def contact_success(message: Message, state: FSMContext, session: AsyncSession):
-    data = await state.get_data()
+    if message.contact.user_id != message.from_user.id:
+        await message.answer("Надішліть, будь ласка, свій номер кнопкою \"Поділитись номером\"")
+        return
 
-    phone = normalize_phone(message.contact.phone_number)
+    try:
+        phone = normalize_phone(message.contact.phone_number)
+    except ValueError as e:
+        await message.answer(str(e))
+        return
+
+    data = await state.get_data()
     telegram_id = int(data["telegram_id"])
     username = data["username"]
     full_name = data["full_name"]
