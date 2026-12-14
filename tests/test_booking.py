@@ -1,0 +1,99 @@
+import datetime
+
+from src.database.models import Slot
+from src.enums import UserRole, SlotState
+from src.utils import now_local
+from tests.helpers import auth, make_user, make_slot, tomorrow
+
+HOST_ID = 1
+CLIENT_ID = 2
+OTHER_CLIENT_ID = 3
+
+
+def booking_url(slot_id: int) -> str:
+    return f"/api/slots/{slot_id}/booking"
+
+
+async def setup_host_and_client(session) -> None:
+    await make_user(session, HOST_ID, UserRole.HOST)
+    await make_user(session, CLIENT_ID)
+
+
+async def test_book_slot(client, session):
+    await setup_host_and_client(session)
+    slot_id = await make_slot(session, HOST_ID, tomorrow())
+
+    response = await client.post(booking_url(slot_id), json={"comment": "  Привіт  "}, headers=auth(CLIENT_ID))
+
+    assert response.status_code == 204
+    session.expire_all()
+    slot = await session.get(Slot, slot_id)
+    assert slot.state == SlotState.BOOKED
+    assert slot.client_id == CLIENT_ID
+    assert slot.comment == "Привіт"
+
+
+async def test_book_unregistered(client, session):
+    await make_user(session, HOST_ID, UserRole.HOST)
+    slot_id = await make_slot(session, HOST_ID, tomorrow())
+
+    response = await client.post(booking_url(slot_id), json={}, headers=auth(CLIENT_ID))
+
+    assert response.status_code == 403
+
+
+async def test_book_twice(client, session):
+    await setup_host_and_client(session)
+    await make_user(session, OTHER_CLIENT_ID)
+    slot_id = await make_slot(session, HOST_ID, tomorrow())
+
+    first = await client.post(booking_url(slot_id), json={}, headers=auth(CLIENT_ID))
+    second = await client.post(booking_url(slot_id), json={}, headers=auth(OTHER_CLIENT_ID))
+
+    assert first.status_code == 204
+    assert second.status_code == 409
+
+
+async def test_book_disabled(client, session):
+    await setup_host_and_client(session)
+    slot_id = await make_slot(session, HOST_ID, tomorrow(), state=SlotState.DISABLED)
+
+    response = await client.post(booking_url(slot_id), json={}, headers=auth(CLIENT_ID))
+
+    assert response.status_code == 409
+
+
+async def test_host_cannot_book_own_slot(client, session):
+    await setup_host_and_client(session)
+    slot_id = await make_slot(session, HOST_ID, tomorrow())
+
+    response = await client.post(booking_url(slot_id), json={}, headers=auth(HOST_ID))
+
+    assert response.status_code == 409
+
+
+async def test_book_past_slot(client, session):
+    await setup_host_and_client(session)
+    yesterday = now_local().date() - datetime.timedelta(days=1)
+    slot_id = await make_slot(session, HOST_ID, yesterday)
+
+    response = await client.post(booking_url(slot_id), json={}, headers=auth(CLIENT_ID))
+
+    assert response.status_code == 409
+
+
+async def test_book_missing_slot(client, session):
+    await setup_host_and_client(session)
+
+    response = await client.post(booking_url(999999), json={}, headers=auth(CLIENT_ID))
+
+    assert response.status_code == 409
+
+
+async def test_book_comment_too_long(client, session):
+    await setup_host_and_client(session)
+    slot_id = await make_slot(session, HOST_ID, tomorrow())
+
+    response = await client.post(booking_url(slot_id), json={"comment": "x" * 501}, headers=auth(CLIENT_ID))
+
+    assert response.status_code == 422

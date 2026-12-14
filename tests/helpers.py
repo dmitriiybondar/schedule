@@ -49,7 +49,7 @@ async def make_slot(
         start_time=datetime.time.fromisoformat(start),
         end_time=datetime.time.fromisoformat(end),
         state=state,
-        client=client_id,
+        client_id=client_id,
     )
 
     session.add(slot)
