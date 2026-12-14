@@ -12,7 +12,7 @@ def _webapp_button(text: str, path: str) -> InlineKeyboardMarkup:
     ])
 
 def get_schedule_keyboard():
-    return _webapp_button("Відкрити застосунок", "user/hostlist/index.html")
+    return _webapp_button("Відкрити застосунок", "/user/hostlist/index.html")
 
 def setup_schedule_keyboard():
-    return _webapp_button("Налаштувати графік", "admin/dashboard/index.html")
+    return _webapp_button("Налаштувати графік", "/admin/dashboard/index.html")
