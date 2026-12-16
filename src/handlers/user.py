@@ -55,10 +55,15 @@ async def contact_success(message: Message, state: FSMContext, session: AsyncSes
     HOST_ACTIONS = {RegActions.BECOME_HOST, RegActions.SETUP_SCHEDULE}
     role = UserRole.HOST if next_action in HOST_ACTIONS else UserRole.USER
 
-    await create_user(session, telegram_id, username, full_name, phone, role, avatar)
+    created = await create_user(session, telegram_id, username, full_name, phone, role, avatar)
     await session.commit()
+    await state.clear()
 
     remove_keyboard = ReplyKeyboardRemove()
+
+    if not created:
+        await message.answer("Ви вже зареєстровані", reply_markup=remove_keyboard)
+        return
 
     if next_action == RegActions.OPEN_SCHEDULE:
         await message.answer("Реєстрація успішно завершена", reply_markup=remove_keyboard)
@@ -73,8 +78,6 @@ async def contact_success(message: Message, state: FSMContext, session: AsyncSes
     
     else:
         await message.answer("Реєстрація завершена.", reply_markup=remove_keyboard)
-
-    await state.clear()
     
 
 @router.message(SignUp.phone_number)

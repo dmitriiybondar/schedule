@@ -1,5 +1,6 @@
 from sqlalchemy import select, delete, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.dialects.postgresql import insert
 
 from src.enums import UserRole, SlotState
 from src.database.models import User, Slot
@@ -12,18 +13,22 @@ async def create_user(
         phone_number: str,  
         role: UserRole = UserRole.USER, 
         avatar: str | None = None
-    ):
-
-    new_user = User(
-        telegram_id = telegram_id,
-        username = username,
-        full_name = full_name,
-        phone_number = phone_number,
-        role = role,
-        avatar = avatar
+    ) -> bool:
+    stmt = (
+        insert(User).values(
+            telegram_id = telegram_id,
+            username = username,
+            full_name = full_name,
+            phone_number = phone_number,
+            role = role,
+            avatar = avatar
+        )
+        .on_conflict_do_nothing(index_elements=[User.telegram_id])
+        .returning(User.telegram_id)
     )
-    session.add(new_user)
-    await session.flush()
+
+    result = await session.execute(stmt)
+    return result.scalar_one_or_none() is not None
 
 
 async def delete_user(session: AsyncSession, telegram_id: int):
