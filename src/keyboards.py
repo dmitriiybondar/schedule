@@ -16,3 +16,9 @@ def get_schedule_keyboard():
 
 def setup_schedule_keyboard():
     return _webapp_button("Налаштувати графік", "/admin/dashboard/index.html")
+
+def delete_confirm_keyboard():
+    return InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(text="Так", callback_data="delete:yes"),
+        InlineKeyboardButton(text="Ні", callback_data="delete:no"),
+    ]])
