@@ -1,6 +1,6 @@
 import datetime
 
-from sqlalchemy import select, delete, update, and_, or_
+from sqlalchemy import select, delete, update, and_, or_, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.utils import now_local
@@ -79,6 +79,15 @@ async def get_available_slots(session:AsyncSession, host_id: int, date: datetime
     )
     result = await session.execute(stmt)
     return list(result.scalars().all())
+
+
+async def count_upcoming_booked(session: AsyncSession, host_id: int) -> int:
+    stmt = select(func.count()).select_from(Slot).where(
+        Slot.host_id == host_id, 
+        Slot.state == SlotState.BOOKED,
+        _is_upcoming()
+    )
+    return await session.scalar(stmt)
 
 
 async def change_state(session: AsyncSession, slot_id: int, new_state: SlotState, host_id: int) -> bool:

@@ -5,6 +5,7 @@ from aiogram.types import Message, ReplyKeyboardMarkup, KeyboardButton, ReplyKey
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.database.crud.users import create_user, update_full_name, set_role, get_user, delete_user
+from src.database.crud.slots import count_upcoming_booked
 from src.services.registration import sign_up
 from src.states.user_states import SignUp, ChangeParams
 from src.keyboards import get_schedule_keyboard, setup_schedule_keyboard, delete_confirm_keyboard
@@ -137,11 +138,20 @@ async def become_host(message: Message, session: AsyncSession, state: FSMContext
 
 @router.message(Command("delete"))
 async def delete_user_cmd(message: Message, session: AsyncSession):
-    if not await get_user(session, message.from_user.id):
+    user = await get_user(session, message.from_user.id)
+
+    if not user:
         await message.answer("Ви ще не зареєстровані")
         return
 
-    await message.answer("Ви впевнені, що хочете видалити акаунт?", reply_markup=delete_confirm_keyboard())
+    text = "Ви впевнені, що хочете видалити акаунт?"
+
+    if user.role == UserRole.HOST:
+        booked = await count_upcoming_booked(session, user.telegram_id)
+        if booked:
+            text += f"\nУ вас {booked} заброньованих записів, вони будуть скасовані"
+    
+    await message.answer(text, reply_markup=delete_confirm_keyboard())
 
 
 @router.callback_query(F.data == "delete:yes")

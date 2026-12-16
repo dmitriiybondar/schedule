@@ -1,9 +1,12 @@
+import datetime
 import pytest
+
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError, DBAPIError
 
 from src.constants import FULL_NAME_MAX_LENGTH
 from src.database.crud.users import delete_user
+from src.database.crud.slots import count_upcoming_booked
 from src.database.models import Slot, User
 from src.enums import UserRole, SlotState
 from tests.helpers import make_user, make_slot, tomorrow
@@ -96,3 +99,15 @@ async def test_full_name_too_long(session):
     with pytest.raises(DBAPIError):
         await make_user(session, CLIENT_ID, full_name="x" * (FULL_NAME_MAX_LENGTH + 1))
     await session.rollback()
+
+
+async def test_count_upcoming_booked(session):
+    await make_user(session, HOST_ID, UserRole.HOST)
+    await make_user(session, CLIENT_ID)
+
+    await make_slot(session, HOST_ID, tomorrow(), "10:00", "11:00", SlotState.BOOKED, CLIENT_ID)
+    await make_slot(session, HOST_ID, tomorrow(), "12:00", "13:00", SlotState.BOOKED, CLIENT_ID)
+    await make_slot(session, HOST_ID, tomorrow(), "14:00", "15:00")
+    await make_slot(session, HOST_ID, tomorrow() - datetime.timedelta(days=2), "10:00", "11:00", SlotState.BOOKED, CLIENT_ID)
+
+    assert await count_upcoming_booked(session, HOST_ID) == 2
