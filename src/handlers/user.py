@@ -77,7 +77,7 @@ async def contact_success(message: Message, state: FSMContext, session: AsyncSes
         await message.answer("Налаштувати графік", reply_markup=setup_schedule_keyboard())
     
     else:
-        await message.answer("Реєстрація завершена.", reply_markup=remove_keyboard)
+        await message.answer("Реєстрація завершена", reply_markup=remove_keyboard)
     
 
 @router.message(SignUp.phone_number)
@@ -86,8 +86,15 @@ async def contact_fail(message: Message):
 
 
 @router.message(Command("change_name"))
-async def change_name(message: Message, state: FSMContext):
-    await state.update_data(telegram_id=message.from_user.id)
+async def change_name(message: Message, state: FSMContext, session: AsyncSession):
+    user_id = message.from_user.id
+    
+    if not await get_user(session, user_id):
+        await message.answer("Спочатку вам необхідно пройти реєстрацію")
+        await sign_up(message, state)
+        return
+
+    await state.update_data(telegram_id=user_id)
     await state.set_state(ChangeParams.value)
     await message.answer("Введіть нове ім'я")
 
@@ -135,4 +142,3 @@ async def delete_user_cmd(message: Message, session: AsyncSession):
     await delete_user(session, user_id)
     await session.commit()
     await message.answer("ok")
-
