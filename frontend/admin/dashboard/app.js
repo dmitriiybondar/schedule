@@ -1,3 +1,5 @@
+"use strict";
+
 let fullDate = "";
 let year = "";
 let weekday = "";
@@ -10,7 +12,7 @@ checkButtonActivity();
 document.querySelector(".submit").addEventListener("click", redirect);
 
 function initCalendar() {
-    calendar = flatpickr(".calendar", {
+    flatpickr(".calendar", {
         inline: true,
         locale: "uk",
         minDate: "today",

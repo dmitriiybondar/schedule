@@ -1,6 +1,7 @@
+"use strict";
+
 let date = "";
 let time = "";
-let comment = "";
 let calendar;
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -145,9 +146,8 @@ async function bookSlotApi(button, data, slotId) {
 function resetForm() {
     date = "";
     time = "";
-    comment = "";
 
-    const input = document.querySelector(".comment").value = "";
+    document.querySelector(".comment").value = "";
     calendar.clear();
 
     document.querySelectorAll(".time").forEach(btn => {

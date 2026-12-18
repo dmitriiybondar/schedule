@@ -1,3 +1,5 @@
+"use strict";
+
 const tg = window.Telegram.WebApp;
 
 class ApiError extends Error {

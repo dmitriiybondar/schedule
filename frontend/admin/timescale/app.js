@@ -1,3 +1,5 @@
+"use strict";
+
 const slotStates = Object.freeze({
     ACTIVE: "active",
     BOOKED: "booked",
@@ -45,7 +47,7 @@ function backButton() {
     const button = document.querySelector(".back");
 
     button.addEventListener("click", () => {
-        window.location.href = "/admin/dashboard/index.html?v=3"
+        window.location.href = "/admin/dashboard/index.html?v=4"
     });
 }
 
@@ -157,7 +159,7 @@ function addSlot(startTime, endTime, slotId) {
     const timeWindow = document.querySelector(".time-window");
     
     if (startTime && endTime) {
-        newSlot = returnButtonHtml(startTime, endTime, slotId);
+        const newSlot = returnButtonHtml(startTime, endTime, slotId);
         
         slotCanvas.insertAdjacentHTML("beforeend", newSlot);
         overlay.classList.remove("active");
