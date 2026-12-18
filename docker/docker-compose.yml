@@ -20,7 +20,7 @@ x-app: &app
     migrate:
       condition: service_completed_successfully
   volumes:
-    - avatars:/app/frontend/img/avatars
+    - avatars:/app/media/avatars
 
 services:
   schedule_bot:

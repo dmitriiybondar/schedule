@@ -3,6 +3,5 @@
 venv
 todo
 docker-compose.override.yml
-frontend/img/avatars/*
 __pycache__/
 .pytest_cache/

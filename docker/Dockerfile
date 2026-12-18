@@ -19,7 +19,7 @@ COPY src ./src
 COPY alembic.ini ./
 COPY migrations ./migrations
 
-RUN mkdir -p /app/frontend/img/avatars && chown -R botuser:botuser /app/frontend
+RUN mkdir -p /app/frontend/img/avatars && chown -R botuser:botuser /app/media
 
 USER botuser
 
