@@ -74,6 +74,6 @@ function redirect() {
         const hostId = host.dataset.hostId;
 
         sessionStorage.setItem("hostId", hostId);
-        window.location.href = "/user/bookmenu/index.html";
+        window.location.href = "/user/bookmenu/index.html?v=8";
     })
 }

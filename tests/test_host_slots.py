@@ -55,6 +55,16 @@ async def test_create_invalid(client, host, date, start, end):
     assert response.status_code == 422
 
 
+# Формат помилок, який розбирає errorMessage() у frontend/js/api.js
+async def test_error_format_for_frontend(client, host):
+    invalid = await client.post(URL, json=slot_body(tomorrow(), "11:00", "10:00"), headers=auth(HOST_ID))
+    await client.post(URL, json=slot_body(tomorrow(), "12:00", "13:00"), headers=auth(HOST_ID))
+    overlap = await client.post(URL, json=slot_body(tomorrow(), "12:30", "13:30"), headers=auth(HOST_ID))
+
+    assert invalid.json()["detail"][0]["msg"] == "Value error, Кінець слоту має бути пізніше за початок"
+    assert overlap.json()["detail"] == "Слот перетинається з існуючим"
+
+
 # ---------- список ----------
 
 async def test_list_sorted(client, session, host):
