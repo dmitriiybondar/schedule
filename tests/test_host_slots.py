@@ -94,7 +94,8 @@ async def test_delete_booked_slot(client, session, host):
 
     response = await client.delete(f"{URL}/{slot_id}", headers=auth(HOST_ID))
 
-    assert response.status_code == 404
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Слот уже заброньований, його не можна змінити"
 
 
 # ---------- зміна стану ----------
@@ -123,4 +124,15 @@ async def test_change_state_of_booked_slot(client, session, host):
 
     response = await client.patch(f"{URL}/{slot_id}", json={"state": "disabled"}, headers=auth(HOST_ID))
 
+    assert response.status_code == 409
+
+
+async def test_delete_foreign_booked_slot(client, session, host):
+    await make_user(session, OTHER_HOST_ID, UserRole.HOST)
+    await make_user(session, CLIENT_ID)
+    slot_id = await make_slot(session, HOST_ID, tomorrow(), state=SlotState.BOOKED, client_id=CLIENT_ID)
+
+    response = await client.delete(f"{URL}/{slot_id}", headers=auth(OTHER_HOST_ID))
+
     assert response.status_code == 404
+    

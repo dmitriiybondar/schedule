@@ -26,9 +26,14 @@ class SlotOverlap(HTTPException):
         super().__init__(status.HTTP_409_CONFLICT, "Слот перетинається з існуючим")
 
 
-class SlotNotEditable(HTTPException):
+class SlotNotFound(HTTPException):
     def __init__(self):
-        super().__init__(status.HTTP_404_NOT_FOUND, "Слот не знайдено, він чужий або вже заброньований")
+        super().__init__(status.HTTP_404_NOT_FOUND, "Слот не знайдено")
+
+
+class SlotBooked(HTTPException):
+    def __init__(self):
+        super().__init__(status.HTTP_409_CONFLICT, "Слот уже заброньований, його не можна змінити")
 
 
 class SlotUnavailable(HTTPException):

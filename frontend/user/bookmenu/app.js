@@ -101,7 +101,7 @@ async function getSlotsAPI() {
         return await api(`/hosts/${hostId}/slots?date=${date}`);
     }
     catch (error) {
-        console.error("Помилка завантаження слотів:", error);
+        showError(error);
     }
 }
 
@@ -135,7 +135,7 @@ async function bookSlotApi(button, data, slotId) {
         return true;
     }
     catch (error) {
-        console.error("Помилка бронювання:", error);
+        showError(error);
         button.classList.remove("unactive-button");
         button.innerText = "Підтвердити бронювання";
         return false;

@@ -45,6 +45,11 @@ async def create_slot(session: AsyncSession, host_id: int, date: datetime.date, 
     return new_slot.id
 
 
+async def get_host_slot(session: AsyncSession, slot_id: int, host_id: int) -> Slot | None:
+    stmt = select(Slot).where(Slot.id == slot_id, Slot.host_id == host_id)
+    return await session.scalar(stmt)
+
+
 async def delete_slot(session: AsyncSession, slot_id: int, host_id: int) -> bool:
     stmt = delete(Slot).where(
         Slot.id == slot_id, 

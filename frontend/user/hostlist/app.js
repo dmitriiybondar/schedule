@@ -50,7 +50,7 @@ async function getUsers() {
         drawUsers(hosts);
     }
     catch (error) {
-        console.error("Помилка завантаження хостів:", error);
+        showError(error);
     }
 }
 

@@ -45,7 +45,7 @@ function backButton() {
     const button = document.querySelector(".back");
 
     button.addEventListener("click", () => {
-        window.location.href = "/admin/dashboard/index.html"
+        window.location.href = "/admin/dashboard/index.html?v=3"
     });
 }
 
@@ -103,7 +103,7 @@ async function sendDataDeleteSlot(slot_id, slot) {
         slot.remove();
     }
     catch (error) {
-        console.error("Помилка видалення слоту", error);
+        showError(error);
     }
 }
 
@@ -171,12 +171,7 @@ async function sendDataAddSlot(data) {
         addSlot(data.start_time, data.end_time, result.slot_id);
     }
     catch (error) {
-        if (error.status == 409) {
-            tg.showAlert("Слот перетинається з існуючим");
-        } else if (error.status == 422) {
-            tg.showAlert("Перевірте правильність часу");
-        }
-        console.error("Помилка додавання слоту:", error);
+        showError(error);
     }
 }
 
@@ -195,17 +190,18 @@ function changeState() {
                 state: state
             };
 
-            sendDataChangeState(Number(slotId), data);
+            sendDataChangeState(Number(slotId), data, checkbox);
         }
     });
 }
 
-async function sendDataChangeState(slotId, data) {
+async function sendDataChangeState(slotId, data, checkbox) {
     try {    
         await api(`/host/slots/${slotId}`, { method: "PATCH", body: data });
     }
     catch (error) {
-        console.error("Помилка зміни стану:", error);
+        checkbox.checked = !checkbox.checked;
+        showError(error);
     }
 }
 
@@ -220,7 +216,7 @@ async function loadSlotsAPI() {
         return await api(`/host/slots?date=${finalDate}`);
     }
     catch (error) {
-        console.error("Помилка завантаження слотів:", error);
+        showError(error);
     }
 }
 

@@ -38,3 +38,22 @@ async function api(path, { method = "GET", body } = {}) {
     }
     return response.json();
 }
+
+
+function errorMessage(error) {
+    if (!(error instanceof ApiError)) {
+        return "Немає зв'язку з сервером. Спробуйте ще раз";
+    }
+    if (typeof error.detail === "string") {
+        return error.detail;
+    }
+    if (Array.isArray(error.detail) && error.detail.length > 0) {
+        return error.detail[0].msg.replace(/^Value error, /, "");
+    }
+    return "Щось пішло не так. Спробуйте ще раз";
+}
+
+function showError(error) {
+    console.error(error);
+    tg.showAlert(errorMessage(error));
+}
