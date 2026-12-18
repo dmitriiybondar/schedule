@@ -3,7 +3,7 @@
 const hostId = sessionStorage.getItem("hostId");
 
 if (!hostId) {
-    window.location.replace("/user/hostlist/index.html?v=8");
+    window.location.replace("/user/hostlist/index.html?v=20");
 }
 
 let date = "";

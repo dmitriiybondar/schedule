@@ -8,7 +8,7 @@ const slotStates = Object.freeze({
 const selectedDate = JSON.parse(sessionStorage.getItem("selectedDate"));
 
 if (!selectedDate) {
-    window.location.replace("/admin/dashboard/index.html?v=4");
+    window.location.replace("/admin/dashboard/index.html?v=20");
 }
 
 backButton();
@@ -67,7 +67,7 @@ function backButton() {
     const button = document.querySelector(".back");
 
     button.addEventListener("click", () => {
-        window.location.href = "/admin/dashboard/index.html?v=4"
+        window.location.href = "/admin/dashboard/index.html?v=20"
     });
 }
 

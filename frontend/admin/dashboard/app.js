@@ -42,5 +42,5 @@ function redirect() {
     }
 
     sessionStorage.setItem("selectedDate", JSON.stringify(selectedDate));
-    window.location.href = "/admin/timescale/index.html?v=10";
+    window.location.href = "/admin/timescale/index.html?v=20";
 }
