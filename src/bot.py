@@ -5,10 +5,11 @@ import logging
 from aiogram import Bot, Dispatcher
 
 from src.config import settings
-from src.handlers.user import router as user_router
-from src.handlers.host import router as host_router
 from src.handlers.commands import router as command_router
-from src.handlers.schedule import router as schedule_router
+from src.handlers.host import router as host_router
+from src.handlers.booking import router as booking_router
+from src.handlers.profile import router as profile_router
+from src.handlers.registration import router as registration_router
 from src.database.connection import AsyncSessionLocal
 from src.middlewares.database import DbSessionMiddleware
 
@@ -28,8 +29,9 @@ async def main():
 
     dp.include_router(command_router)
     dp.include_router(host_router)
-    dp.include_router(schedule_router)
-    dp.include_router(user_router)
+    dp.include_router(booking_router)
+    dp.include_router(profile_router)
+    dp.include_router(registration_router)
 
     await bot.delete_webhook(drop_pending_updates=True)
     await dp.start_polling(bot)
