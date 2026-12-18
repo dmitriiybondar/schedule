@@ -7,6 +7,10 @@ const slotStates = Object.freeze({
 });
 const selectedDate = JSON.parse(sessionStorage.getItem("selectedDate"));
 
+if (!selectedDate) {
+    window.location.replace("/admin/dashboard/index.html?v=4");
+}
+
 backButton();
 addButton();
 deleteSlot();

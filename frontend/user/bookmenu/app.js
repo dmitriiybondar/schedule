@@ -1,5 +1,11 @@
 "use strict";
 
+const hostId = sessionStorage.getItem("hostId");
+
+if (!hostId) {
+    window.location.replace("/user/hostlist/index.html?v=8");
+}
+
 let date = "";
 let time = "";
 let calendar;
@@ -102,7 +108,6 @@ function checkButtonActivity() {
 }
 
 async function getSlotsAPI() {
-    const hostId = sessionStorage.getItem("hostId");
     return api(`/hosts/${hostId}/slots?date=${date}`);
 }
 
