@@ -7,7 +7,6 @@ if (!hostId) {
 }
 
 let date = "";
-let time = "";
 let calendar;
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -32,7 +31,6 @@ function initCalendar() {
 
         onChange: async function(selectedDates, dateStr) {
             date = dateStr;
-            time = "";
             buttonVisibility();
             if (!date) return;
             await createSlots();
@@ -58,14 +56,14 @@ async function createSlots() {
 
     canvas.innerHTML = "";
 
-    if (slots.length == 0) {
+    if (slots.length === 0) {
         header.textContent = "Немає вільних годин для бронювання";
         return;
     }
     header.textContent = "Виберіть години для бронювання:";
 
     slots.forEach(slot => {
-        const button = `<button class="time" data-slot-id=${slot.id}>${slot.start_time} <br> ${slot.end_time}</button>`
+        const button = `<button class="time" data-slot-id="${slot.id}">${slot.start_time} <br> ${slot.end_time}</button>`
         canvas.insertAdjacentHTML("beforeend", button);
     });
 
@@ -91,7 +89,6 @@ function setupTimeButtons() {
             });
 
             this.classList.add("active");
-            time = this.innerText;
             checkButtonActivity();
         });
     });
@@ -99,12 +96,8 @@ function setupTimeButtons() {
 
 function checkButtonActivity() {
     const button = document.querySelector(".submit");
-
-    if (date && time) {
-        button.classList.remove("unactive-button");
-    } else {
-        button.classList.add("unactive-button");
-    }
+    const isSelected = document.querySelector(".time.active") !== null;
+    button.classList.toggle("unactive-button", !(date && isSelected));
 }
 
 async function getSlotsAPI() {
@@ -150,7 +143,6 @@ async function bookSlotApi(button, data, slotId) {
 
 function resetForm() {
     date = "";
-    time = "";
 
     document.querySelector(".comment").value = "";
     calendar.clear();
