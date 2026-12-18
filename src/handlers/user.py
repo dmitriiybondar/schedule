@@ -6,7 +6,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.database.crud.users import create_user, update_full_name, set_role, get_user, delete_user
 from src.database.crud.slots import count_upcoming_booked
-from src.services.registration import sign_up, save_avatar, delete_avatar
+from src.services.registration import sign_up
+from src.services.avatars import save_avatar, delete_avatar
 from src.states.user_states import SignUp, ChangeParams
 from src.keyboards import get_schedule_keyboard, setup_schedule_keyboard, delete_confirm_keyboard
 from src.validators import clean_full_name, normalize_phone

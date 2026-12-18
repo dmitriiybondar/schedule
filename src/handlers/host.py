@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.middlewares.host import HostCheckMiddleware
 from src.keyboards import setup_schedule_keyboard
-from src.services.registration import refresh_avatar
+from src.services.avatars import refresh_avatar
 
 router = Router()
 router.message.middleware(HostCheckMiddleware())
