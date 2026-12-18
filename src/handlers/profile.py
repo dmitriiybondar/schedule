@@ -8,7 +8,7 @@ from src.database.crud.users import update_full_name, set_role, get_user, delete
 from src.database.crud.slots import count_upcoming_booked
 from src.services.registration import sign_up
 from src.services.avatars import delete_avatar
-from src.states.user_states import ChangeParams
+from src.states.user_states import ChangeName
 from src.keyboards import delete_confirm_keyboard
 from src.validators import clean_full_name
 from src.enums import RegActions, UserRole
@@ -26,11 +26,11 @@ async def change_name(message: Message, state: FSMContext, session: AsyncSession
         return
 
     await state.update_data(telegram_id=user_id)
-    await state.set_state(ChangeParams.value)
+    await state.set_state(ChangeName.value)
     await message.answer("Введіть нове ім'я")
 
 
-@router.message(ChangeParams.value)
+@router.message(ChangeName.value)
 async def new_full_name(message: Message, state: FSMContext, session: AsyncSession):
     data = await state.get_data()
     telegram_id = data["telegram_id"]
