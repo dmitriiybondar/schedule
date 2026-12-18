@@ -17,7 +17,7 @@ router = Router()
 
 
 @router.message(Command("change_name"))
-async def change_name(message: Message, state: FSMContext, session: AsyncSession):
+async def change_name(message: Message, state: FSMContext, session: AsyncSession) -> None:
     user_id = message.from_user.id
     
     if not await get_user(session, user_id):
@@ -31,7 +31,7 @@ async def change_name(message: Message, state: FSMContext, session: AsyncSession
 
 
 @router.message(ChangeName.value)
-async def new_full_name(message: Message, state: FSMContext, session: AsyncSession):
+async def new_full_name(message: Message, state: FSMContext, session: AsyncSession) -> None:
     data = await state.get_data()
     telegram_id = data["telegram_id"]
     
@@ -48,7 +48,7 @@ async def new_full_name(message: Message, state: FSMContext, session: AsyncSessi
 
 
 @router.message(Command("become_host"))
-async def become_host(message: Message, session: AsyncSession, state: FSMContext):
+async def become_host(message: Message, session: AsyncSession, state: FSMContext) -> None:
     user_id = message.from_user.id
     user = await get_user(session, user_id)
 
@@ -67,7 +67,7 @@ async def become_host(message: Message, session: AsyncSession, state: FSMContext
 
 
 @router.message(Command("delete"))
-async def delete_user_cmd(message: Message, session: AsyncSession):
+async def delete_user_cmd(message: Message, session: AsyncSession) -> None:
     user = await get_user(session, message.from_user.id)
 
     if not user:
@@ -85,7 +85,7 @@ async def delete_user_cmd(message: Message, session: AsyncSession):
 
 
 @router.callback_query(F.data == "delete:yes")
-async def delete_confirm(callback: CallbackQuery, session: AsyncSession):
+async def delete_confirm(callback: CallbackQuery, session: AsyncSession) -> None:
     deleted = await delete_user(session, callback.from_user.id)
     await session.commit()
 
@@ -97,6 +97,6 @@ async def delete_confirm(callback: CallbackQuery, session: AsyncSession):
     await callback.answer()
 
 @router.callback_query(F.data == "delete:no")
-async def delete_cancel(callback: CallbackQuery):
+async def delete_cancel(callback: CallbackQuery) -> None:
     await callback.message.edit_text("Видалення скасовано")
     await callback.answer()

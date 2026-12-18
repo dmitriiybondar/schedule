@@ -66,15 +66,15 @@ async def get_role(session: AsyncSession, telegram_id: int) -> UserRole | None:
     return result.scalar_one_or_none()
 
 
-async def update_full_name(session: AsyncSession, telegram_id: int, full_name: str):
+async def update_full_name(session: AsyncSession, telegram_id: int, full_name: str) -> None:
     stmt = update(User).where(User.telegram_id == telegram_id).values(full_name=full_name)
     await session.execute(stmt)
 
 
-async def update_avatar(session: AsyncSession, telegram_id: int, avatar: str | None):
+async def update_avatar(session: AsyncSession, telegram_id: int, avatar: str | None) -> None:
     stmt = update(User).where(User.telegram_id == telegram_id).values(avatar=avatar)
     await session.execute(stmt)
 
-async def set_role(session: AsyncSession, telegram_id: int, role: UserRole):
+async def set_role(session: AsyncSession, telegram_id: int, role: UserRole) -> None:
     stmt = update(User).where(User.telegram_id == telegram_id).values(role=role)
     await session.execute(stmt)

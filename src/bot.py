@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 bot = Bot(token=settings.BOT_TOKEN)
 
-async def main():
+async def main() -> None:
     dp = Dispatcher()
     dp.update.middleware(DbSessionMiddleware(session_pool=AsyncSessionLocal))
 

@@ -16,7 +16,7 @@ HOST_ACTIONS = frozenset({RegActions.BECOME_HOST, RegActions.SETUP_SCHEDULE})
 
 
 @router.message(SignUp.full_name)
-async def full_name(message: Message, state: FSMContext):
+async def full_name(message: Message, state: FSMContext) -> None:
     try:
          name = clean_full_name(message.text)
     except ValueError as e:
@@ -36,7 +36,7 @@ async def full_name(message: Message, state: FSMContext):
 
 
 @router.message(SignUp.phone_number, F.contact)
-async def contact_success(message: Message, state: FSMContext, session: AsyncSession):
+async def contact_success(message: Message, state: FSMContext, session: AsyncSession) -> None:
     if message.contact.user_id != message.from_user.id:
         await message.answer("Надішліть, будь ласка, свій номер кнопкою \"Поділитись номером\"")
         return
@@ -82,5 +82,5 @@ async def contact_success(message: Message, state: FSMContext, session: AsyncSes
     
 
 @router.message(SignUp.phone_number)
-async def contact_fail(message: Message):
+async def contact_fail(message: Message) -> None:
     await message.answer("Для реєстрації необхідно натиснути кнопку \"Поділитись номером\". Не намагайтесь вводити текст вручну")

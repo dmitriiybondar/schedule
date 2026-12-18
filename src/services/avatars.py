@@ -3,9 +3,10 @@ import glob
 import logging
 
 from aiogram import Bot
-from src.config import settings
 from aiogram.exceptions import TelegramAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.config import settings
 from src.database.crud.users import update_avatar, get_user
 
 logger = logging.getLogger(__name__)

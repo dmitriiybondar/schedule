@@ -12,7 +12,7 @@ from src.enums import RegActions
 router = Router()
 
 @router.message(Command("book_time"))
-async def open_schedule(message: Message, state: FSMContext, session: AsyncSession):
+async def open_schedule(message: Message, state: FSMContext, session: AsyncSession) -> None:
     user_id = message.from_user.id
     user = await get_user(session, user_id)
 

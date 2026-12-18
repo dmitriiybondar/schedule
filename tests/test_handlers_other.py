@@ -2,7 +2,7 @@ from aiogram.types import ReplyKeyboardRemove
 
 from src.enums import RegActions
 from src.handlers.commands import cancel_cmd
-from handlers.booking import open_schedule
+from src.handlers.booking import open_schedule
 from src.states.user_states import SignUp
 from tests.bot_fakes import answers, make_message, make_state
 from tests.helpers import make_user

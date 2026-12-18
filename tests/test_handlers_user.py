@@ -1,16 +1,15 @@
 from src.enums import RegActions, SlotState, UserRole
-from src.handlers.user import (
+from src.handlers.profile import (
     become_host,
     change_name,
-    contact_success,
     delete_cancel,
     delete_confirm,
     delete_user_cmd,
-    full_name,
     new_full_name,
 )
+from src.handlers.registration import contact_success, full_name
 from src.services.registration import sign_up
-from src.states.user_states import ChangeParams, SignUp
+from src.states.user_states import ChangeName, SignUp
 from tests.bot_fakes import answers, fetch_user, make_callback, make_contact, make_message, make_state
 from tests.helpers import make_slot, make_user, tomorrow
 
@@ -142,14 +141,14 @@ async def test_change_name_registered_asks_new_name(session):
 
     await change_name(message, state, session)
 
-    assert await state.get_state() == ChangeParams.value
+    assert await state.get_state() == ChangeName.full_name
 
 
 async def test_new_full_name_saved(session):
     await make_user(session, USER_ID, full_name="Old Name")
     state = make_state(USER_ID)
     await state.update_data(telegram_id=USER_ID)
-    await state.set_state(ChangeParams.value)
+    await state.set_state(ChangeName.full_name)
     message = make_message(USER_ID, text="New Name")
 
     await new_full_name(message, state, session)
@@ -162,13 +161,13 @@ async def test_new_full_name_invalid_keeps_state(session):
     await make_user(session, USER_ID, full_name="Old Name")
     state = make_state(USER_ID)
     await state.update_data(telegram_id=USER_ID)
-    await state.set_state(ChangeParams.value)
+    await state.set_state(ChangeName.full_name)
     message = make_message(USER_ID, text="a")
 
     await new_full_name(message, state, session)
 
     assert (await fetch_user(session, USER_ID)).full_name == "Old Name"
-    assert await state.get_state() == ChangeParams.value
+    assert await state.get_state() == ChangeName.full_name
 
 
 # --- become_host ---

@@ -5,4 +5,4 @@ class SignUp(StatesGroup):
     phone_number = State()
 
 class ChangeName(StatesGroup):
-    value = State()
+    full_name = State()

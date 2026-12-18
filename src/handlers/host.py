@@ -11,6 +11,6 @@ router = Router()
 router.message.middleware(HostCheckMiddleware())
 
 @router.message(Command("setup_schedule"))
-async def setup_schedule(message: Message, session: AsyncSession):
+async def setup_schedule(message: Message, session: AsyncSession) -> None:
     await message.answer("Налаштувати графік", reply_markup=setup_schedule_keyboard())
     await refresh_avatar(message.bot, session, message.from_user.id)

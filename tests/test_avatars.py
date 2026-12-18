@@ -8,8 +8,8 @@ from aiogram.methods import GetUserProfilePhotos
 from src.config import settings
 from src.enums import UserRole
 from src.handlers.host import setup_schedule
-from src.handlers.user import delete_confirm
-from src.services.registration import refresh_avatar, save_avatar
+from src.handlers.profile import delete_confirm
+from src.services.avatars import refresh_avatar, save_avatar
 from tests.bot_fakes import fetch_user, make_callback, make_message
 from tests.helpers import make_user
 
