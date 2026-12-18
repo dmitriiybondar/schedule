@@ -17,20 +17,6 @@ def _is_upcoming():
         and_(Slot.date == today, Slot.start_time > current_time),
     )
 
-async def has_overlap(session: AsyncSession, host_id: int, date: datetime.date, start_time: datetime.time, end_time: datetime.time) -> bool:
-    stmt = (
-        select(Slot.id)
-        .where(
-            Slot.host_id == host_id, 
-            Slot.date == date, 
-            Slot.start_time < end_time, 
-            Slot.end_time > start_time
-        )
-        .limit(1)
-    )
-    result = await session.execute(stmt)
-    return result.first() is not None
-
 
 async def create_slot(session: AsyncSession, host_id: int, date: datetime.date, start_time: datetime.time, end_time: datetime.time) -> int:
     new_slot = Slot(

@@ -8,22 +8,22 @@ from src.api.dependencies import get_host_id
 from src.api.schemas import CreateSlotInfo, SlotHostOut, StateChangeInfo, SlotCreatedOut
 from src.api.errors import SlotOverlap, SlotNotFound, SlotBooked
 from src.database.connection import get_db
-from src.database.crud.slots import create_slot, delete_slot, change_state, get_host_slots, has_overlap, get_host_slot
+from src.database.crud.slots import create_slot, delete_slot, change_state, get_host_slots, get_host_slot
 from src.enums import SlotState
 
 router = APIRouter(prefix="/host/slots", tags=["host"])
+EXCLUSION_VIOLATION = "23P01"
 
 @router.post("", response_model=SlotCreatedOut, status_code=status.HTTP_201_CREATED)
 async def create_slot_api(data: CreateSlotInfo, session: AsyncSession = Depends(get_db), host_id: int = Depends(get_host_id)):
-    if await has_overlap(session, host_id, data.date, data.start_time, data.end_time):
-        raise SlotOverlap()
-
     try:
         slot_id = await create_slot(session, host_id, data.date, data.start_time, data.end_time)
         await session.commit()
-    except IntegrityError:
+    except IntegrityError as error:
         await session.rollback()
-        raise SlotOverlap()
+        if error.orig.sqlstate == EXCLUSION_VIOLATION:
+            raise SlotOverlap()
+        raise 
     
     return SlotCreatedOut(slot_id=slot_id)
 
