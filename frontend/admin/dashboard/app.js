@@ -63,5 +63,5 @@ function redirect() {
     }
 
     sessionStorage.setItem("dateInfo", JSON.stringify(fullDateInfo));
-    window.location.href = "/admin/timescale/index.html?v=9"
+    window.location.href = "/admin/timescale/index.html?v=10"
 }

@@ -218,23 +218,25 @@ async function sendDataChangeState(slotId, data, checkbox) {
 }
 
 async function loadSlotsAPI() {
-    try {
-        const savedDate = sessionStorage.getItem("dateInfo");
-        const dateInfo = JSON.parse(savedDate);
-        const date = String(dateInfo.date).padStart(2, '0');
-        const month = String(dateInfo.month).padStart(2, '0');
-        const finalDate = `${dateInfo.year}-${month}-${date}`;
-    
-        return await api(`/host/slots?date=${finalDate}`);
-    }
-    catch (error) {
-        showError(error);
-    }
+    const savedDate = sessionStorage.getItem("dateInfo");
+    const dateInfo = JSON.parse(savedDate);
+    const date = String(dateInfo.date).padStart(2, '0');
+    const month = String(dateInfo.month).padStart(2, '0');
+    const finalDate = `${dateInfo.year}-${month}-${date}`;
+
+    return api(`/host/slots?date=${finalDate}`);    
 }
 
 async function loadSlots() {
-    const slots = await loadSlotsAPI();
-
+    let slots;
+    try {
+        slots = await loadSlotsAPI();
+    }
+    catch (error) {
+        showError(error);
+        return
+    }
+    
     document.querySelector(".slot-canvas").innerHTML = "";
     slots.forEach(slot => {
         addSlot(slot.start_time, slot.end_time, slot.id, slot.state);

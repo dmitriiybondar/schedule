@@ -36,25 +36,30 @@ function initCalendar() {
 }
 
 async function createSlots() {
-    const slots = await getSlotsAPI();
     const header = document.querySelector(".time-header");
     const canvas = document.querySelector(".time-buttons");
 
+    let slots;
+    try {
+        slots = await getSlotsAPI();
+    }
+    catch (error) {
+        canvas.innerHTML = "";
+        header.textContent = "Не вдалося завантажити години";
+        showError(error);
+        return;
+    }
+
     canvas.innerHTML = "";
 
-
-    if (!slots || slots.length == 0) {
+    if (slots.length == 0) {
         header.textContent = "Немає вільних годин для бронювання";
         return;
     }
     header.textContent = "Виберіть години для бронювання:";
 
     slots.forEach(slot => {
-        const startTime = slot.start_time;
-        const endTime = slot.end_time;
-        const slotId = slot.id;
-
-        const button = `<button class="time" data-slot-id=${slotId}>${startTime} <br> ${endTime}</button>`
+        const button = `<button class="time" data-slot-id=${slot.id}>${slot.start_time} <br> ${slot.end_time}</button>`
         canvas.insertAdjacentHTML("beforeend", button);
     });
 
@@ -97,13 +102,8 @@ function checkButtonActivity() {
 }
 
 async function getSlotsAPI() {
-    try {
-        const hostId = sessionStorage.getItem("hostId");
-        return await api(`/hosts/${hostId}/slots?date=${date}`);
-    }
-    catch (error) {
-        showError(error);
-    }
+    const hostId = sessionStorage.getItem("hostId");
+    return api(`/hosts/${hostId}/slots?date=${date}`);
 }
 
 function bookSlot() {
