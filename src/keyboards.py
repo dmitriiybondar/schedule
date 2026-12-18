@@ -3,11 +3,13 @@ from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 
 from src.config import settings
 
+WEBAPP_VERSION = "2"
+
 def _webapp_button(text: str, path: str) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(
             text=text,
-            web_app=WebAppInfo(url=f"{settings.WEBAPP_URL.rstrip('/')}{path}")
+            web_app=WebAppInfo(url=f"{settings.WEBAPP_URL.rstrip('/')}{path}?v={WEBAPP_VERSION}")
         )]
     ])
 

@@ -1,5 +1,3 @@
-const tg = window.Telegram.WebApp;
-
 document.addEventListener("DOMContentLoaded", () =>{
     getUsers();
     redirect();
@@ -46,46 +44,13 @@ function createHostCard(host) {
     return item;
 }
 
-function userCard(firstLetter, fullname, username, hostId) {
-    const userButton = `
-        <li class="host-item" data-host-id=${hostId}>
-            <div class="host-avatar">
-                <div class="avatar-placeholder">${firstLetter}</div>
-            </div>
-            <div class="host-info">
-                <span class="host-name">${fullname}</span>
-                <span class="host-username">${username}</span>
-            </div>
-            <div class="host-arrow">›</div>
-        </li>
-    `
-
-    return userButton
-}
-
 async function getUsers() {
     try {
-        const initData = tg.initData;
-        const response = await fetch(`/api/hosts`, {
-            method: "GET",
-            headers: {
-                "Content-Type": "application/json",
-                "X-Telegram-Init-Data": initData,
-                "ngrok-skip-browser-warning": true
-            }
-        });
-
-        if (response.ok) {
-            const hosts = await response.json(); 
-            drawUsers(hosts);
-        } else {
-            const errorData = await response.json();
-            console.error("Статус помилки: ", response.status);
-            console.error("Деталі помилки: ", errorData);
-        }
+        const hosts = await api("/hosts");
+        drawUsers(hosts);
     }
     catch (error) {
-        console.error("Помилка мережі:", error);
+        console.error("Помилка завантаження хостів:", error);
     }
 }
 

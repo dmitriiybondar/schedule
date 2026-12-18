@@ -4,8 +4,6 @@ const slotStates = Object.freeze({
     DISABLED: "disabled"
 });
 
-const tg = window.Telegram.WebApp;
-
 backButton();
 addButton();
 deleteSlot();
@@ -101,30 +99,11 @@ function deleteSlot() {
 
 async function sendDataDeleteSlot(slot_id, slot) {
     try {
-        initData = tg.initData;
-
-        const response = await fetch(`/api/host/slots/${slot_id}`, {
-            method: "DELETE",
-            headers: {
-                "Content-Type": "application/json",
-                "X-Telegram-Init-Data": initData,
-                "ngrok-skip-browser-warning": "true"
-            },
-        });
-
-        if (response.ok) {
-            if (slot) {
-                slot.remove();
-                console.log("Слот успішно видалино");
-            }
-        } else {
-            const errorData = await response.json();
-            console.error("Статус помилки: ", response.status);
-            console.error("Деталі помилки: ", errorData);
-        }
+        await api(`/host/slots/${slot_id}`, { method: "DELETE" });
+        slot.remove();
     }
     catch (error) {
-        console.error("Помилка мережі:", error);
+        console.error("Помилка видалення слоту", error);
     }
 }
 
@@ -188,36 +167,16 @@ function addSlot(startTime, endTime, slotId) {
 
 async function sendDataAddSlot(data) {
     try {
-        const initData = tg.initData;
-        const response = await fetch("/api/host/slots", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json", 
-                "X-Telegram-Init-Data": initData,
-                "ngrok-skip-browser-warning": "true"
-            },
-            body: JSON.stringify(data)
-        });
-
-        if (response.ok) {
-            const result = await response.json()
-            const slotId = result.slot_id
-
-            addSlot(data.start_time, data.end_time, slotId);
-            console.log("Слот успішно додано");
-        } else {
-            if (response.status == 409) {
-                tg.showAlert("Слот перетинається з існуючим");
-            } else if (response.status == 422) {
-                tg.showAlert("Перевірте правильність часу");
-            }
-            const errorData = await response.json();
-            console.error("Статус помилки: ", response.status);
-            console.error("Деталі помилки: ", errorData);
-        }
+        const result = await api("/host/slots", { method: "POST", body: data });
+        addSlot(data.start_time, data.end_time, result.slot_id);
     }
     catch (error) {
-        console.error("Помилка мережі:", error);
+        if (error.status == 409) {
+            tg.showAlert("Слот перетинається з існуючим");
+        } else if (error.status == 422) {
+            tg.showAlert("Перевірте правильність часу");
+        }
+        console.error("Помилка додавання слоту:", error);
     }
 }
 
@@ -243,62 +202,25 @@ function changeState() {
 
 async function sendDataChangeState(slotId, data) {
     try {    
-        const initData = tg.initData;
-        const response = await fetch(`/api/host/slots/${slotId}`, {
-            method: "PATCH",
-            headers: {
-                "Content-Type": "application/json", 
-                "X-Telegram-Init-Data": initData,
-                "ngrok-skip-browser-warning": "true"
-            },
-            body: JSON.stringify(data)
-        });
-
-        if (response.ok) {
-            console.log("Стан успішно змінено");
-        } else {
-            const errorData = await response.json();
-            console.error("Статус помилки: ", response.status);
-            console.error("Деталі помилки: ", errorData);
-        }
+        await api(`/host/slots/${slotId}`, { method: "PATCH", body: data });
     }
     catch (error) {
-        console.error("Помилка мережі:", error);
+        console.error("Помилка зміни стану:", error);
     }
 }
 
 async function loadSlotsAPI() {
     try {
-        const initData = tg.initData;
-
         const savedDate = sessionStorage.getItem("dateInfo");
         const dateInfo = JSON.parse(savedDate);
         const date = String(dateInfo.date).padStart(2, '0');
         const month = String(dateInfo.month).padStart(2, '0');
         const finalDate = `${dateInfo.year}-${month}-${date}`;
     
-        const response = await fetch(`/api/host/slots?date=${finalDate}`, {
-            method: "GET",
-            headers: {
-                "Content-Type": "application/json",
-                "X-Telegram-Init-Data": initData,
-                "ngrok-skip-browser-warning": true
-            }
-        });
-    
-        if (response.ok) {
-            const slots = await response.json();
-            console.log("Слоти успішно завантажено");
-
-            return slots;
-        } else {
-            const errorData = await response.json();
-            console.error("Статус помилки: ", response.status);
-            console.error("Деталі помилки: ", errorData);
-        }
+        return await api(`/host/slots?date=${finalDate}`);
     }
     catch (error) {
-        console.error("Помилка мережі:", error);
+        console.error("Помилка завантаження слотів:", error);
     }
 }
 

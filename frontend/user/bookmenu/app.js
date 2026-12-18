@@ -3,8 +3,6 @@ let time = "";
 let comment = "";
 let calendar;
 
-const tg = window.Telegram.WebApp;
-
 document.addEventListener("DOMContentLoaded", () => {
     initCalendar();
     buttonVisibility();
@@ -99,28 +97,11 @@ function checkButtonActivity() {
 
 async function getSlotsAPI() {
     try {
-        const initData = tg.initData;
         const hostId = sessionStorage.getItem("hostId");
-
-        const response = await fetch(`/api/hosts/${hostId}/slots?date=${date}`, {
-            method: "GET",
-            headers: {
-                "Content-Type": "application/json",
-                "X-Telegram-Init-Data": initData,
-                "ngrok-skip-browser-warning": true
-            },
-        });
-
-        if (response.ok) {
-            return await response.json();
-        } else {
-            const errorData = await response.json();
-            console.error("Статус помилки: ", response.status);
-            console.error("Деталі помилки: ", errorData);
-        }
+        return await api(`/hosts/${hostId}/slots?date=${date}`);
     }
     catch (error) {
-        console.error("Помилка мережі:", error);
+        console.error("Помилка завантаження слотів:", error);
     }
 }
 
@@ -149,29 +130,12 @@ function bookSlot() {
 
 async function bookSlotApi(button, data, slotId) {
     try {
-        const initData = tg.initData;
-        const response = await fetch(`/api/slots/${slotId}/booking`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-Telegram-Init-Data": initData,
-                "ngrok-skip-browser-warning": true
-            },
-            body: JSON.stringify(data)
-        });
-
-        if (response.ok) {
-            tg.close();
-            return true;
-        } else {
-            console.error("Помилка на сервері: ", response.status);
-            button.classList.remove("unactive-button");
-            button.innerText = "Підтвердити бронювання";
-            return false;
-        }
+        await api(`/slots/${slotId}/booking`, { method: "POST", body: data });
+        tg.close();
+        return true;
     }
     catch (error) {
-        console.error("Помилка мережі:", error);
+        console.error("Помилка бронювання:", error);
         button.classList.remove("unactive-button");
         button.innerText = "Підтвердити бронювання";
         return false;
