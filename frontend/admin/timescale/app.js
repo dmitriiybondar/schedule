@@ -153,6 +153,9 @@ function addSlotButton() {
     const button = document.querySelector(".save-time");
 
     button.addEventListener("click", () => {
+        if (button.classList.contains("unactive-button")) {
+            return;
+        }
         const data = {
             date: selectedDate.iso,
             start_time: document.querySelector(".start-time").value,
@@ -176,6 +179,9 @@ function closeTimeWindow() {
 }
 
 async function sendDataAddSlot(data) {
+    const button = document.querySelector(".save-time");
+    button.classList.add("unactive-button")
+
     try {
         await api("/host/slots", { method: "POST", body: data });
         await loadSlots();
@@ -183,6 +189,9 @@ async function sendDataAddSlot(data) {
     }
     catch (error) {
         showError(error);
+    }
+    finally {
+        checkButtonActivity();
     }
 }
 
