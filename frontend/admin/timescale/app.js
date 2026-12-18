@@ -5,6 +5,7 @@ const slotStates = Object.freeze({
     BOOKED: "booked",
     DISABLED: "disabled"
 });
+const selectedDate = JSON.parse(sessionStorage.getItem("selectedDate"));
 
 backButton();
 addButton();
@@ -18,6 +19,10 @@ document.addEventListener("DOMContentLoaded", () => {
     printDate();
     loadSlots();
 });
+
+function printDate() {
+    document.querySelector(".date").textContent = selectedDate.label;
+}
 
 function returnButtonHtml(startTime, endTime, slotId, state) {
     const controls = state === slotStates.BOOKED 
@@ -143,22 +148,12 @@ function inputDataChange() {
 function addSlotButton() {
     const button = document.querySelector(".save-time");
 
-    const savedDate = sessionStorage.getItem("dateInfo");
-    const dateInfo = JSON.parse(savedDate);
-
     button.addEventListener("click", () => {
-        const date = String(dateInfo.date).padStart(2, '0');
-        const month = String(dateInfo.month).padStart(2, '0');
-        const finalDate = `${dateInfo.year}-${month}-${date}`;
-
-        const startTime = document.querySelector(".start-time").value;
-        const endTime = document.querySelector(".end-time").value;
-        
         const data = {
-            date: finalDate,
-            start_time: startTime,
-            end_time: endTime
-        }
+            date: selectedDate.iso,
+            start_time: document.querySelector(".start-time").value,
+            end_time: document.querySelector(".end-time").value
+        };
 
         sendDataAddSlot(data);
     });
@@ -218,13 +213,7 @@ async function sendDataChangeState(slotId, data, checkbox) {
 }
 
 async function loadSlotsAPI() {
-    const savedDate = sessionStorage.getItem("dateInfo");
-    const dateInfo = JSON.parse(savedDate);
-    const date = String(dateInfo.date).padStart(2, '0');
-    const month = String(dateInfo.month).padStart(2, '0');
-    const finalDate = `${dateInfo.year}-${month}-${date}`;
-
-    return api(`/host/slots?date=${finalDate}`);    
+    return api(`/host/slots?date=${selectedDate.iso}`);    
 }
 
 async function loadSlots() {

@@ -1,11 +1,6 @@
 "use strict";
 
-let fullDate = "";
-let year = "";
-let weekday = "";
-let dateMonth = "";
-let date = "";
-let month = "";
+let selectedDate = null;
 
 initCalendar();
 checkButtonActivity();
@@ -21,47 +16,31 @@ function initCalendar() {
         disableMobile: true,
         monthSelectorType: "static", 
         yearSelectorType: "static",
+        dateFormat: "Y-m-d",
 
         onChange: function(selectedDates, dateStr) {
-            fullDate = selectedDates[0];
-
-            dateMonth = fullDate.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' });
-            weekday = fullDate.toLocaleDateString('uk-UA', { weekday: 'long' });
-            weekday = weekday.charAt(0).toUpperCase() + weekday.slice(1);
-            year = fullDate.getFullYear();
-            date = fullDate.getDate();
-            month = fullDate.getMonth() + 1;
-            
+            selectedDate = selectedDates.length ? { iso: dateStr, label: formatLabel(selectedDates[0]) } : null;
             checkButtonActivity();
         }
     });
 }
 
+function formatLabel(date) {
+    const weekday = date.toLocaleDateString("uk-UA", { weekday: "long" });
+    const dayMonth = date.toLocaleDateString("uk-UA", { day: "numeric", month: "long" });
+    return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}, ${dayMonth} ${date.getFullYear()}`;
+}
+
 function checkButtonActivity() {
     const button = document.querySelector(".submit");
-
-    if (fullDate) {
-        button.classList.remove("unactive-button");
-    } else {
-        button.classList.add("unactive-button");
-    }
+    button.classList.toggle("unactive-button", !selectedDate);
 }
 
 function redirect() {
-    const button = document.querySelector(".submit");
-
-    if (button.classList.contains("unactive-button")) {
-        return;
+    if (!selectedDate) {
+            return;
     }
 
-    const fullDateInfo = {
-        year: year,
-        dateMonth: dateMonth,
-        weekday: weekday,
-        date: date,
-        month: month
-    }
-
-    sessionStorage.setItem("dateInfo", JSON.stringify(fullDateInfo));
-    window.location.href = "/admin/timescale/index.html?v=10"
+    sessionStorage.setItem("selectedDate", JSON.stringify(selectedDate));
+    window.location.href = "/admin/timescale/index.html?v=10";
 }
