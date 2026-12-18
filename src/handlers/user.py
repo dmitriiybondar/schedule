@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.database.crud.users import create_user, update_full_name, set_role, get_user, delete_user
 from src.database.crud.slots import count_upcoming_booked
-from src.services.registration import sign_up, save_avatar
+from src.services.registration import sign_up, save_avatar, delete_avatar
 from src.states.user_states import SignUp, ChangeParams
 from src.keyboards import get_schedule_keyboard, setup_schedule_keyboard, delete_confirm_keyboard
 from src.validators import clean_full_name, normalize_phone
@@ -159,6 +159,9 @@ async def delete_user_cmd(message: Message, session: AsyncSession):
 async def delete_confirm(callback: CallbackQuery, session: AsyncSession):
     deleted = await delete_user(session, callback.from_user.id)
     await session.commit()
+
+    if deleted:
+        delete_avatar(callback.from_user.id)
 
     text = "Акаунт успішно видалено" if deleted else "Акаунт вже видалено"
     await callback.message.edit_text(text)
