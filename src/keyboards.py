@@ -3,7 +3,7 @@ from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 
 from src.config import settings
 
-WEBAPP_VERSION = "20"
+WEBAPP_VERSION = "21"
 
 def _webapp_button(text: str, path: str) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[

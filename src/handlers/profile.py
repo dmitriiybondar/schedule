@@ -26,11 +26,11 @@ async def change_name(message: Message, state: FSMContext, session: AsyncSession
         return
 
     await state.update_data(telegram_id=user_id)
-    await state.set_state(ChangeName.value)
+    await state.set_state(ChangeName.full_name)
     await message.answer("Введіть нове ім'я")
 
 
-@router.message(ChangeName.value)
+@router.message(ChangeName.full_name)
 async def new_full_name(message: Message, state: FSMContext, session: AsyncSession) -> None:
     data = await state.get_data()
     telegram_id = data["telegram_id"]

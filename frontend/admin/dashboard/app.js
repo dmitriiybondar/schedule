@@ -38,9 +38,9 @@ function checkButtonActivity() {
 
 function redirect() {
     if (!selectedDate) {
-            return;
+        return;
     }
 
     sessionStorage.setItem("selectedDate", JSON.stringify(selectedDate));
-    window.location.href = "/admin/timescale/index.html?v=20";
+    window.location.href = "/admin/timescale/index.html?v=21";
 }

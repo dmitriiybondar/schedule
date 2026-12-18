@@ -8,7 +8,7 @@ const slotStates = Object.freeze({
 const selectedDate = JSON.parse(sessionStorage.getItem("selectedDate"));
 
 if (!selectedDate) {
-    window.location.replace("/admin/dashboard/index.html?v=20");
+    window.location.replace("/admin/dashboard/index.html?v=21");
 }
 
 backButton();
@@ -23,10 +23,6 @@ document.addEventListener("DOMContentLoaded", () => {
     printDate();
     loadSlots();
 });
-
-function printDate() {
-    document.querySelector(".date").textContent = selectedDate.label;
-}
 
 function returnButtonHtml(startTime, endTime, slotId, state) {
     const controls = state === slotStates.BOOKED 
@@ -67,7 +63,7 @@ function backButton() {
     const button = document.querySelector(".back");
 
     button.addEventListener("click", () => {
-        window.location.href = "/admin/dashboard/index.html?v=20"
+        window.location.href = "/admin/dashboard/index.html?v=21"
     });
 }
 
@@ -88,18 +84,7 @@ function addButton() {
 }
 
 function printDate() {
-    const savedInfo = sessionStorage.getItem("dateInfo");
-    let text = document.querySelector(".date");
-
-    if (savedInfo) {
-        const dateInfo = JSON.parse(savedInfo);
-
-        let year = dateInfo.year;
-        let dateMonth = dateInfo.dateMonth;
-        let weekday = dateInfo.weekday;
-
-        text.textContent = `${weekday}, ${dateMonth} ${year}`;
-    }
+    document.querySelector(".date").textContent = selectedDate.label;
 }
 
 function deleteSlot() {
@@ -180,7 +165,7 @@ function closeTimeWindow() {
 
 async function sendDataAddSlot(data) {
     const button = document.querySelector(".save-time");
-    button.classList.add("unactive-button")
+    button.classList.add("unactive-button");
 
     try {
         await api("/host/slots", { method: "POST", body: data });
