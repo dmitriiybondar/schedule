@@ -19,28 +19,39 @@ document.addEventListener("DOMContentLoaded", () => {
     loadSlots();
 });
 
-function returnButtonHtml(startTime, endTime, slotId) {
-    const newSlot = `
-        <div class="slot" data-slot-id=${slotId}>
-            <p>${startTime}-${endTime}</p>
+function returnButtonHtml(startTime, endTime, slotId, state) {
+    const controls = state === slotStates.BOOKED 
+        ? `
+            <div class="booked-lock" title="Заброньовано">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                </div>
+        ` : `
+                <label class="switch">
+                    <input type="checkbox" ${state === slotStates.ACTIVE ? "checked" : ""}>
+                    <span class="slider"></span>
+                </label>
 
-            <label class="switch">
-                <input type="checkbox" checked>
-                <span class="slider"></span>
-            </label>
+                <button class="delete-button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        <line x1="10" y1="11" x2="10" y2="17"></line>
+                        <line x1="14" y1="11" x2="14" y2="17"></line>
+                    </svg>
+                </button>
+            `;
 
-            <button class="delete-button">
-                <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="3 6 5 6 21 6"></polyline>
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                    <line x1="10" y1="11" x2="10" y2="17"></line>
-                    <line x1="14" y1="11" x2="14" y2="17"></line>
-                </svg>
-            </button>
-        </div>
-    `;
+    const slot = `
+            <div class="slot slot-${state}" data-slot-id="${slotId}">
+                <p>${startTime}-${endTime}</p>
+                ${controls}
+            </div>
+        `
 
-    return newSlot
+    return slot
 }
 
 function backButton() {
@@ -153,24 +164,23 @@ function addSlotButton() {
     });
 }
 
-function addSlot(startTime, endTime, slotId) {
+function addSlot(startTime, endTime, slotId, state) {
     const slotCanvas = document.querySelector(".slot-canvas");
-    const overlay = document.querySelector(".overlay");
-    const timeWindow = document.querySelector(".time-window");
+    const newSlot = returnButtonHtml(startTime, endTime, slotId, state);
     
-    if (startTime && endTime) {
-        const newSlot = returnButtonHtml(startTime, endTime, slotId);
-        
-        slotCanvas.insertAdjacentHTML("beforeend", newSlot);
-        overlay.classList.remove("active");
-        timeWindow.classList.remove("active");
-    }
+    slotCanvas.insertAdjacentHTML("beforeend", newSlot);
+}
+
+function closeTimeWindow() {
+    document.querySelector(".overlay").classList.remove("active");
+    document.querySelector(".time-window").classList.remove("active");
 }
 
 async function sendDataAddSlot(data) {
     try {
-        const result = await api("/host/slots", { method: "POST", body: data });
-        addSlot(data.start_time, data.end_time, result.slot_id);
+        await api("/host/slots", { method: "POST", body: data });
+        await loadSlots();
+        closeTimeWindow();
     }
     catch (error) {
         showError(error);
@@ -225,10 +235,8 @@ async function loadSlotsAPI() {
 async function loadSlots() {
     const slots = await loadSlotsAPI();
 
+    document.querySelector(".slot-canvas").innerHTML = "";
     slots.forEach(slot => {
-        const startTime = slot.start_time;
-        const endTime = slot.end_time;
-        const slotId = slot.id;
-        addSlot(startTime, endTime, slotId);
+        addSlot(slot.start_time, slot.end_time, slot.id, slot.state);
     });
 }

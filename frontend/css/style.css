@@ -212,6 +212,26 @@ header {
     background-color: #a12727;
 }
 
+.slot-booked {
+    border-left: 4px solid #f5a623;
+}
+
+.booked-lock {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 35px;
+    height: 35px;
+    margin-left: auto;
+    margin-right: 10px;
+    color: #f5a623;
+}
+
+.booked-lock svg {
+    width: 24px;
+    height: 24px;
+}
+
 .add-slot-button {
     position: fixed;
     max-width: 700px;
