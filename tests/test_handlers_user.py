@@ -9,6 +9,7 @@ from src.handlers.user import (
     full_name,
     new_full_name,
 )
+from src.services.registration import sign_up
 from src.states.user_states import ChangeParams, SignUp
 from tests.bot_fakes import answers, fetch_user, make_callback, make_contact, make_message, make_state
 from tests.helpers import make_slot, make_user, tomorrow
@@ -24,7 +25,6 @@ async def start_phone_step(user_id: int, next_action: RegActions | None = None):
         username="tester",
         full_name="Test User",
         next_action=next_action,
-        avatar=None,
     )
     await state.set_state(SignUp.phone_number)
     return state
@@ -254,6 +254,15 @@ async def test_delete_confirm_removes_user(session):
     callback.answer.assert_awaited_once()
 
 
+async def test_delete_confirm_already_deleted(session):
+    callback = make_callback(USER_ID, "delete:yes")
+
+    await delete_confirm(callback, session)
+
+    callback.message.edit_text.assert_awaited_once_with("Акаунт вже видалено")
+    callback.answer.assert_awaited_once()
+
+
 async def test_delete_cancel_keeps_user(session):
     await make_user(session, USER_ID)
     callback = make_callback(USER_ID, "delete:no")
@@ -263,3 +272,16 @@ async def test_delete_cancel_keeps_user(session):
     assert await fetch_user(session, USER_ID) is not None
     callback.message.edit_text.assert_awaited_once_with("Видалення скасовано")
     callback.answer.assert_awaited_once()
+
+
+# --- sign_up ---
+
+async def test_sign_up_does_not_download_avatar():
+    state = make_state(USER_ID)
+    message = make_message(USER_ID)
+
+    await sign_up(message, state)
+
+    message.bot.get_user_profile_photos.assert_not_awaited()
+    assert "avatar" not in await state.get_data()
+    assert await state.get_state() == SignUp.full_name

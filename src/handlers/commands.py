@@ -1,5 +1,5 @@
 from aiogram import Router
-from aiogram.types import Message
+from aiogram.types import Message, ReplyKeyboardRemove
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 
@@ -13,4 +13,4 @@ async def start_cmd(message: Message):
 @router.message(Command("cancel"))
 async def cancel_cmd(message: Message, state: FSMContext):
     await state.clear()
-    await message.answer("Дія скасована")
+    await message.answer("Дія скасована", reply_markup=ReplyKeyboardRemove())

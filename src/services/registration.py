@@ -9,16 +9,10 @@ from src.enums import RegActions
 from src.states.user_states import SignUp
 
 async def sign_up(message: Message, state: FSMContext, next_action: RegActions | None = None):
-    user_id = message.from_user.id
-    username = message.from_user.username
-
-    avatar = await save_avatar(message.bot, user_id)
-
     await state.update_data(
-        telegram_id=user_id,
-        username=username,
+        telegram_id=message.from_user.id,
+        username=message.from_user.username,
         next_action=next_action,
-        avatar=avatar
     )
 
     await state.set_state(SignUp.full_name)

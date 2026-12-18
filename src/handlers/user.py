@@ -6,13 +6,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.database.crud.users import create_user, update_full_name, set_role, get_user, delete_user
 from src.database.crud.slots import count_upcoming_booked
-from src.services.registration import sign_up
+from src.services.registration import sign_up, save_avatar
 from src.states.user_states import SignUp, ChangeParams
 from src.keyboards import get_schedule_keyboard, setup_schedule_keyboard, delete_confirm_keyboard
 from src.validators import clean_full_name, normalize_phone
 from src.enums import RegActions, UserRole
 
 router = Router()
+
+HOST_ACTIONS = frozenset({RegActions.BECOME_HOST, RegActions.SETUP_SCHEDULE})
 
 @router.message(SignUp.full_name)
 async def full_name(message: Message, state: FSMContext):
@@ -51,9 +53,8 @@ async def contact_success(message: Message, state: FSMContext, session: AsyncSes
     username = data["username"]
     full_name = data["full_name"]
     next_action = data["next_action"]
-    avatar = data["avatar"]
+    avatar = await save_avatar(message.bot, telegram_id)
 
-    HOST_ACTIONS = {RegActions.BECOME_HOST, RegActions.SETUP_SCHEDULE}
     role = UserRole.HOST if next_action in HOST_ACTIONS else UserRole.USER
 
     created = await create_user(session, telegram_id, username, full_name, phone, role, avatar)
@@ -156,9 +157,11 @@ async def delete_user_cmd(message: Message, session: AsyncSession):
 
 @router.callback_query(F.data == "delete:yes")
 async def delete_confirm(callback: CallbackQuery, session: AsyncSession):
-    await delete_user(session, callback.from_user.id)
+    deleted = await delete_user(session, callback.from_user.id)
     await session.commit()
-    await callback.message.edit_text("Акаунт успішно видалено")
+
+    text = "Акаунт успішно видалено" if deleted else "Акаунт вже видалено"
+    await callback.message.edit_text(text)
     await callback.answer()
 
 @router.callback_query(F.data == "delete:no")

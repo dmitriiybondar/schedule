@@ -31,7 +31,7 @@ async def create_user(
     return result.scalar_one_or_none() is not None
 
 
-async def delete_user(session: AsyncSession, telegram_id: int):
+async def delete_user(session: AsyncSession, telegram_id: int) -> bool:
     slot_update = (
         update(Slot)
         .where(Slot.client_id == telegram_id, Slot.state == SlotState.BOOKED)
@@ -44,7 +44,8 @@ async def delete_user(session: AsyncSession, telegram_id: int):
     stmt = delete(User).where(User.telegram_id == telegram_id)
 
     await session.execute(slot_update)
-    await session.execute(stmt)
+    result = await session.execute(stmt)
+    return result.rowcount > 0
 
 
 async def get_user(session: AsyncSession, telegram_id: int) -> User | None:

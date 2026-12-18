@@ -1,3 +1,5 @@
+from aiogram.types import ReplyKeyboardRemove
+
 from src.enums import RegActions
 from src.handlers.commands import cancel_cmd
 from src.handlers.schedule import open_schedule
@@ -39,3 +41,11 @@ async def test_cancel_clears_state():
     assert await state.get_state() is None
     assert await state.get_data() == {}
     assert answers(message) == ["Дія скасована"]
+
+
+async def test_cancel_removes_reply_keyboard():
+    message = make_message(USER_ID)
+
+    await cancel_cmd(message, make_state(USER_ID))
+
+    assert isinstance(message.answer.await_args.kwargs["reply_markup"], ReplyKeyboardRemove)
