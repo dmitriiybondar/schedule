@@ -14,6 +14,7 @@ if (!selectedDate) {
 backButton();
 addButton();
 deleteSlot();
+initWheelPickers();
 checkButtonActivity();
 inputDataChange();
 addSlotButton();

@@ -9,6 +9,7 @@
     
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="../../js/api.js?v=21" defer></script>
+    <script src="../../js/timeWheel.js?v=21" defer></script>
     <script src="app.js?v=21" defer></script>
 </head>
 <body>
@@ -35,12 +36,14 @@
             <div class="time-picker-container">
                 <div class="time-box">
                     <label>Час початку</label>
-                    <input type="time" class="time-input start-time" value="09:00">
+                    <div class="wheel-picker" data-target="start-time"></div>
+                    <input type="hidden" class="time-input start-time" value="09:00">
                 </div>
                 <span class="divider">:</span>
                 <div class="time-box">
                     <label>Час закінчення</label>
-                    <input type="time" class="time-input end-time" value="10:00">
+                    <div class="wheel-picker" data-target="end-time"></div>
+                    <input type="hidden" class="time-input end-time" value="10:00">
                 </div>
             </div>
 
