@@ -1,3 +1,6 @@
+from contextlib import asynccontextmanager
+from aiogram import Bot
+
 from fastapi import FastAPI, Response
 from fastapi.staticfiles import StaticFiles
 
@@ -6,7 +9,15 @@ from src.api.user.host_list import router as host_list_router
 from src.api.user.book_slots import router as book_slots_router
 from src.config import settings
 
-app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.bot = Bot(token=settings.BOT_TOKEN)
+    yield
+    await app.state.bot.session.close()
+
+
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 
 app.mount("/static/avatars", StaticFiles(directory=settings.AVATARS_DIR, check_dir=False), name="static")
 
