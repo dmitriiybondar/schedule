@@ -598,7 +598,7 @@ header {
     font-family: inherit;
     font-size: 14px;
     cursor: pointer;
-    transition: transform 0.15s ease, background-color 0.3s ease, color 0.2s ease;
+    transition: background-color 0.3s ease, color 0.2s ease;
 }
 
 .next-cancel:hover {
@@ -607,14 +607,7 @@ header {
 }
 
 .upcoming-slot {
-    display: flex;
-    align-items: center;
-    height: 60px;
-    padding: 0 10px 0 15px;
-    margin-bottom: 10px;
-    background-color: #2a292c;
-    border-left: 4px solid #f5a623;
-    border-radius: 15px;
+    margin-right: 10px;
 }
 
 .upcoming-time {
@@ -664,10 +657,41 @@ header {
     font-family: inherit;
     font-size: 12px;
     cursor: pointer;
-    transition: transform 0.15s ease, background-color 0.3s ease, color 0.2s ease;
+    transition: background-color 0.3s ease, color 0.2s ease;
 }
 
 .upcoming-cancel:hover {
     background-color: #ff453a;
     color: #FFFFFF;
+}
+
+.past-slots {
+    justify-content: space-between;
+    padding-right: 16px;
+    background-color: #182026;
+    color: #a0adb4;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.past-slots:hover {
+    background-color: #2a2f38;
+    color: #FFFFFF;
+}
+
+.past-title {
+    display: flex;
+    align-items: center;
+}
+
+.past-number {
+    margin-left: 8px;
+    padding: 2px 9px;
+    background-color: #2b2f36;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+.past-arrow {
+    font-size: 20px;
 }
