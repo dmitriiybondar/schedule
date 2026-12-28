@@ -4,8 +4,52 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Schedule</title>
+
+    <link rel="stylesheet" href="../../css/style.css?v=21">
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="app.js?v=21"></script>
 </head>
 <body>
+    <h3>Бронювання:</h3>
+    <div class="bookings">
     
+        <p class="next-text">Найближчий запис:</p>
+        <div class="next-slot">
+            <div class="next-host">
+                <div class="host-avatar">
+                    <div class="avatar-placeholder">О</div>
+                </div>
+                <div class="host-info">
+                    <span class="next host-name">Олена Коваль</span>
+                    <span class="next host-username">@olena_kov</span>
+                </div>
+                <div class="next-badge">через 2 дні</div>
+            </div>
+    
+            <div class="next-info">
+                <span class="next-time">14:30</span>
+                <span class="next-date">Понеділок, 5 січня</span>
+            </div>
+    
+            <div class="next-comment">Текст опису слота</div>
+            <button class="next-cancel">Скасувати</button>
+        </div>
+        
+        <p class="upcoming-date">Ср, 7 січня</p>
+        <div class="upcoming-canvas">
+            <div class="upcoming-slot">
+                <div class="upcoming-time">10:00</div>
+                <div class="host-avatar">
+                    <div class="avatar-placeholder">О</div>
+                </div>
+                <div class="host-info">
+                    <span class="host-name">Олена Коваль</span>
+                    <span class="host-username">@olena_kov</span>
+                </div>
+                <button class="upcoming-cancel">Скасувати</button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
