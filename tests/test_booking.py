@@ -70,7 +70,11 @@ async def test_host_cannot_book_own_slot(client, session):
 
     response = await client.post(booking_url(slot_id), json={}, headers=auth(HOST_ID))
 
-    assert response.status_code == 409
+    assert response.status_code == 403
+    assert response.json()["detail"] == "Не можна забронювати свій слот"
+    session.expire_all()
+    slot = await session.get(Slot, slot_id)
+    assert slot.state == SlotState.ACTIVE
 
 
 async def test_book_past_slot(client, session):

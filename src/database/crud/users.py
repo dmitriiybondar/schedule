@@ -75,6 +75,13 @@ async def update_avatar(session: AsyncSession, telegram_id: int, avatar: str | N
     stmt = update(User).where(User.telegram_id == telegram_id).values(avatar=avatar)
     await session.execute(stmt)
 
+
 async def set_role(session: AsyncSession, telegram_id: int, role: UserRole) -> None:
     stmt = update(User).where(User.telegram_id == telegram_id).values(role=role)
     await session.execute(stmt)
+
+
+async def get_host_by_slot(session: AsyncSession, slot_id: int) -> int | None:
+    stmt = select(Slot.host_id).where(Slot.id == slot_id)
+    result = await session.execute(stmt)
+    return result.scalar_one_or_none()

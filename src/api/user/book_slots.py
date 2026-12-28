@@ -3,10 +3,10 @@ from fastapi import APIRouter, BackgroundTasks, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.api.schemas import BookingInfo
-from src.api.errors import NotRegistered, SlotUnavailable
+from src.api.errors import NotRegistered, SlotUnavailable, OwnSlot
 from src.api.dependencies import get_telegram_id, get_bot
 from src.database.connection import get_db
-from src.database.crud.users import get_user
+from src.database.crud.users import get_user, get_host_by_slot
 from src.database.crud.slots import book_slot
 from src.services.notifications import notify_booking
 
@@ -23,14 +23,20 @@ async def create_booking(
     ) -> None:
 
     user = await get_user(session, user_id)
+    host_id = await get_host_by_slot(session, slot_id)
+
     if not user:
         raise NotRegistered()
+    if host_id == user_id:
+        raise OwnSlot()
 
     slot = await book_slot(session, slot_id, user_id, data.comment)
+
     if not slot:
         raise SlotUnavailable()
 
     host = await get_user(session, slot.host_id)
+    
     await session.commit()
 
     if host:
