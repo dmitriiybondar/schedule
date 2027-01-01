@@ -13,7 +13,7 @@ body {
     margin: 0;
 }
 
-h3, h4, p {
+h2, h3, h4, p {
     color: #FFFFFF;
 }
 
@@ -498,9 +498,75 @@ header {
 
 /* ========== USER SCHEDULE =========== */
 .bookings {
+    display: flex;
+    flex-direction: column;
     width: 100%;
+    min-height: 100vh;
     max-width: 700px;
-    padding: 0 18px;
+    padding: 0 18px 20px;
+}
+
+.bookings-header {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: none;
+    margin: 0;
+    align-self: stretch;
+}
+
+.bookings-header h1 {
+    margin: 20px 0 14px;
+    color: #FFFFFF;
+    font-size: 1.75em;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.tabs {
+    display: flex;
+    padding: 4px;
+    margin-bottom: 22px;
+    background-color: #182026;
+    border-radius: 12px;
+}
+
+.tab {
+    flex: 1;
+    padding: 8px 0;
+    border: none;
+    border-radius: 9px;
+    background-color: transparent;
+    color: #a0adb4;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;    
+}
+
+.tab.active {
+    background-color: #2a2f38;
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.tab-count {
+    margin-left: 6px;
+    padding: 0 7px;
+    background-color: #007bff;
+    border-radius: 8px;
+    color: #FFFFFF;
+    font-size: 12px;
+}
+
+.tab-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.tab-content.hidden {
+    display: none;
 }
 
 .next-text {
@@ -606,8 +672,14 @@ header {
     color: #FFFFFF;
 }
 
+.upcoming-date {
+    margin: 0 0 8px 4px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
 .upcoming-slot {
-    margin-right: 10px;
+    padding-right: 10px;
 }
 
 .upcoming-time {
@@ -648,7 +720,6 @@ header {
 
 .upcoming-cancel {
     height: 30px;
-    margin-right: 10px;
     padding: 0 10px;
     border: 1px solid #ff453a;
     border-radius: 8px;
@@ -694,4 +765,35 @@ header {
 
 .past-arrow {
     font-size: 20px;
+}
+
+.empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.empty-state-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 96px;
+    margin-bottom: 20px;
+    background-color: #182026;
+    border-radius: 28px;
+}
+
+.empty-state h4 {
+    margin: 0 0 6px;
+}
+
+.empty-state p {
+    max-width: 260px;
+    color: #8c8b8e;
+    margin: 0 0 24px;
+    font-size: 0.9em;
 }

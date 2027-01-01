@@ -8,54 +8,85 @@
     <link rel="stylesheet" href="../../css/style.css?v=21">
 
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script src="app.js?v=21"></script>
+    <script src="app.js?v=21" defer></script>
 </head>
 <body>
-    <h3>Бронювання:</h3>
     <div class="bookings">
-    
-        <p class="next-text">Найближчий запис:</p>
-        <div class="next-slot">
-            <div class="next-host">
-                <div class="host-avatar">
-                    <div class="avatar-placeholder">О</div>
+        <header class="bookings-header">
+            <h1>Мої записи</h1>
+            <div class="tabs">
+                <button class="tab active" data-tab="upcoming">Майбутні <span class="tab-count">3</span></button>
+                <button class="tab" data-tab="past">Минулі</button>
+            </div> 
+        </header>
+
+        <div class="tab-content" id="upcoming">
+            <p class="next-text">Найближчий запис:</p>
+            <div class="next-slot">
+                <div class="next-host">
+                    <div class="host-avatar">
+                        <div class="avatar-placeholder">О</div>
+                    </div>
+                    <div class="host-info">
+                        <span class="next host-name">Олена Коваль</span>
+                        <span class="next host-username">@olena_kov</span>
+                    </div>
+                    <div class="next-badge">через 2 дні</div>
                 </div>
-                <div class="host-info">
-                    <span class="next host-name">Олена Коваль</span>
-                    <span class="next host-username">@olena_kov</span>
-                </div>
-                <div class="next-badge">через 2 дні</div>
-            </div>
-    
-            <div class="next-info">
-                <span class="next-time">14:30</span>
-                <span class="next-date">Понеділок, 5 січня</span>
-            </div>
-    
-            <div class="next-comment">Текст опису слота</div>
-            <button class="next-cancel">Скасувати</button>
-        </div>
         
-        <p class="upcoming-date">Ср, 7 січня</p>
-        <div class="upcoming-canvas">
-            <div class="slot slot-booked upcoming-slot">
-                <div class="upcoming-time">10:00</div>
-                <div class="host-avatar">
-                    <div class="avatar-placeholder">О</div>
+                <div class="next-info">
+                    <span class="next-time">14:30</span>
+                    <span class="next-date">Понеділок, 5 січня</span>
                 </div>
-                <div class="host-info">
-                    <span class="host-name">Олена Коваль</span>
-                    <span class="host-username">@olena_kov</span>
-                </div>
-                <button class="upcoming-cancel">Скасувати</button>
+        
+                <div class="next-comment">Текст опису слота</div>
+                <button class="next-cancel">Скасувати</button>
             </div>
+            
+            <div class="upcoming-list">
+                <div class="upcoming-day">
+                    <p class="upcoming-date">Ср, 7 січня</p>
+                    <div class="slot slot-booked upcoming-slot">
+                        <div class="upcoming-time">10:00</div>
+                        <div class="host-avatar">
+                            <div class="avatar-placeholder">О</div>
+                        </div>
+                        <div class="host-info">
+                            <span class="host-name">Олена Коваль</span>
+                            <span class="host-username">@olena_kov</span>
+                        </div>
+                        <button class="upcoming-cancel">Скасувати</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- <div class="empty-state">
+                <div class="empty-state-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#007bff"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4.5" width="18" height="16.5" rx="3"/>
+                        <path d="M3 9.5h18M8 2.5v4M16 2.5v4M12 13v4M10 15h4"/>
+                    </svg>
+                </div>
+                <h4>У вас поки немає записів</h4>
+                <p>Оберіть людину зі списку та забронюйте зручний час</p>
+                <button class="submit sign-up">Записатися</button>
+            </div> -->
         </div>
 
-        <div class="slot past-slots">
-            <span class="past-title">Минулі
-                <span class="past-number">12</span>
-            </span>
-            <span class="past-arrow">›</span>
+        <div class="tab-content hidden" id="past">
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#5d6b75"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 3-6.7"/>
+                        <path d="M3 4v4h4"/>
+                        <path d="M12 7.5V12l3 2"/>
+                    </svg>
+                </div>
+                <h4>Минулих записів немає</h4>
+                <p>Тут з'являться записи, час яких уже минув</p>
+            </div>
         </div>
     </div>
 </body>
